@@ -18,8 +18,9 @@ type HandlerConfigurer interface {
 	//
 	// n is a short human-readable name displayed wherever the handler's
 	// identity appears, such as in logs and telemetry signals. The value must
-	// be between 1 and 255 bytes in length, and contain only printable,
-	// non-space UTF-8 characters. Changing the handler's name doesn't affect
+	// be between 1 and 255 bytes in length, start with a letter, as defined by
+	// [unicode.IsLetter], and contain only printable, non-space UTF-8
+	// characters. Changing the handler's name doesn't affect
 	// its behavior. Each handler within an application must have a unique name.
 	//
 	// k is a key that uniquely identifies the handler. The engine uses the key

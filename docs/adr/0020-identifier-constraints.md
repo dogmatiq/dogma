@@ -10,6 +10,7 @@ Accepted
 - Amends [12. Comparison of Identifiers](0012-identifier-comparison.md)
 - Referenced by [36. Native UUID type][ADR-36]
 - Referenced by [39. Constraints on application-chosen IDs][ADR-39]
+- Amended by [40. Identity names start with a letter][ADR-40]
 
 ## Context
 
@@ -29,6 +30,9 @@ We will also limit the maximum length of identifier names to 255 bytes. This
 limit is specified in bytes rather than Unicode characters so that engines
 implementations may easily reason about storage requirements.
 
+> [!IMPORTANT]
+> [ADR-40] also requires identifier names to start with a letter.
+
 ## Consequences
 
 Existing applications may need to be changed to use UUIDs or adhere to these
@@ -42,4 +46,5 @@ reject those that do not meet the requirements.
 
 [ADR-36]: 0036-native-uuid-type.md
 [ADR-39]: 0039-application-chosen-id-constraints.md
+[ADR-40]: 0040-identity-names-start-with-a-letter.md
 [rfc 9562]: https://rfc-editor.org/rfc/rfc9562.html
