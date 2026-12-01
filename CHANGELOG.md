@@ -12,6 +12,15 @@ The format is based on [Keep a Changelog], and this project adheres to
 [bc]: https://github.com/dogmatiq/.github/blob/main/VERSIONING.md#changelogs
 [engine bc]: https://github.com/dogmatiq/.github/blob/main/VERSIONING.md#changelogs
 
+## [Unreleased]
+
+### Changed
+
+- **[ENGINE BC]** `WithEventObserver()` now documents that the engine calls
+  event observers one at a time, and that every call returns before
+  `ExecuteCommand()` returns. It also documents that observers see events from
+  a single aggregate instance in the order they were recorded. See [ADR-38].
+
 ## [0.26.0] - 2026-11-13
 
 ### Added
@@ -641,6 +650,7 @@ No engines except [testkit] are able to provide a meaningful implementation of
 <!-- adr references -->
 
 [ADR-21]: https://github.com/dogmatiq/dogma/blob/main/docs/adr/0021-remove-handler-timeout-hints.md
+[ADR-38]: https://github.com/dogmatiq/dogma/blob/main/docs/adr/0038-sequential-event-observers.md
 
 <!-- version template
 ## [0.0.1] - YYYY-MM-DD

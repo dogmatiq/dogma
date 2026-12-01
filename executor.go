@@ -95,6 +95,17 @@ type EventObserver[T Event] func(ctx context.Context, e T) (satisfied bool, err 
 //
 // Multiple WithEventObserver options may be passed to a single call.
 // ExecuteCommand unblocks as soon as any one of the observers is satisfied.
+//
+// The engine calls observers one at a time. It never calls two observers
+// concurrently within a single [CommandExecutor].ExecuteCommand call, so
+// observers passed to the same call may share state without further
+// synchronization. Every call to an observer returns before ExecuteCommand
+// returns, and the engine doesn't call any observer after that, so state
+// written by an observer can be read safely once ExecuteCommand has returned.
+//
+// The engine preserves the order of events from a single aggregate instance.
+// It doesn't guarantee the relative order of events from different handlers or
+// aggregate instances.
 func WithEventObserver[T Event](fn EventObserver[T]) ExecuteCommandOption {
 	if fn == nil {
 		panic("event observer cannot be nil")
