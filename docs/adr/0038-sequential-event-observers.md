@@ -14,36 +14,24 @@ Proposed
 
 ## Context
 
-[ADR-30] added `WithEventObserver()`, an option that makes
+[ADR-30] added `WithEventObserver()`, which makes
 `CommandExecutor.ExecuteCommand()` block until an event observer is satisfied.
-An event observer is a function that the caller passes to `ExecuteCommand()`.
-The engine calls it with each event of a particular type that's recorded as a
-result of the command. A caller may pass several observers to the same
-`ExecuteCommand()` call, and `ExecuteCommand()` returns as soon as any one of
-them returns `satisfied == true` or a non-nil error.
+An event observer is a function that the caller passes to `ExecuteCommand()`,
+and that the engine calls with each relevant event recorded as a result of the
+command. A caller may pass several observers to the same call.
 
 The API documentation doesn't say whether the engine may call observers
-concurrently. The package documentation says that no Dogma interface is safe
-for concurrent use unless otherwise noted, but observers are functions that the
-application provides, not Dogma interfaces, so that statement doesn't settle
-the question.
+concurrently. This matters because observers often write to variables that the
+caller reads once `ExecuteCommand()` returns. If observers can run concurrently,
+or still be running when `ExecuteCommand()` returns, the caller needs a mutex
+or atomic operations to read those variables safely.
 
-The answer matters to callers. Observers often record what they see, such as
-the ID of a newly created aggregate instance, in variables that the caller reads
-once `ExecuteCommand()` returns. Several observers passed to the same call may
-write to the same variables. If the engine may call observers concurrently, or
-may still be running one observer when `ExecuteCommand()` returns, the caller
-needs a mutex or atomic operations to read those variables safely, even in the
-common case.
+The engine records events in event streams, and each event has an offset — its
+position within its stream. [ADR-23] guarantees the order of events from the
+same aggregate instance or scope, but not the order in which observers see
+events from different streams.
 
-The engine records events in event streams. Each event has an offset — its
-position within its stream. [ADR-23] guarantees that events from the same
-aggregate instance or scope keep the order in which they were recorded, but
-says nothing about the order in which observers see events from different
-streams.
-
-[runkit], an engine, and [testkit], which runs applications in tests, both call
-observers one at a time today.
+[runkit] and [testkit] both call observers one at a time today.
 
 ## Decision
 
@@ -77,22 +65,17 @@ at a time.
 
 ### Dismissed alternatives
 
-We considered allowing the engine to call observers concurrently with no further
-guarantees. This gives engines the most freedom, such as fanning events out to
-observers in parallel as they arrive from different streams. We dismissed it
-because every caller whose observers share state would need to synchronize that
-state, and because an observer could still be running, or its writes could be
-invisible to the caller, when `ExecuteCommand()` returns after another observer
-is satisfied. That's an easy mistake to make, and the race detector only
-catches it when the timing happens to line up.
+We considered allowing concurrent calls with no further guarantees. This gives
+engines the most freedom, but every caller whose observers share state would
+need to synchronize it, and an observer could still be running when
+`ExecuteCommand()` returns. That's an easy mistake to make and hard to catch in
+tests.
 
 We also considered allowing concurrent calls, but requiring every call to return
-before `ExecuteCommand()` returns. This fence removes the second problem: state
-written by observers is safe to read after `ExecuteCommand()` returns. It still
-leaves the first, because observers that share state would need to synchronize
-with each other while they run. It also brings little benefit to engines, since
-neither [runkit] nor [testkit] calls observers concurrently, and the observers
-themselves are unlikely to be slow enough to justify it.
+before `ExecuteCommand()` returns. State written by observers would then be safe
+to read afterwards, but observers that share state would still need to
+synchronize with each other while they run. Neither [runkit] nor [testkit] calls
+observers concurrently, so engines gain little from this freedom.
 
 ## Consequences
 
