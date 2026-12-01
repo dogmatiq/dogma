@@ -26,10 +26,11 @@ caller reads once `ExecuteCommand()` returns. If observers can run concurrently,
 or still be running when `ExecuteCommand()` returns, the caller needs a mutex
 or atomic operations to read those variables safely.
 
-The engine records events in event streams, and each event has an offset — its
-position within its stream. [ADR-23] guarantees the order of events from the
-same aggregate instance or scope, but not the order in which observers see
-events from different streams.
+The documentation also doesn't say in what order observers see events.
+[ADR-23] sets the order guarantees for handlers, and the projection and process
+handler documentation describes them: events from a single aggregate instance
+arrive in the order they were recorded, and events from different handlers or
+aggregate instances arrive in no particular order.
 
 [runkit] and [testkit] both call observers one at a time today.
 
@@ -42,17 +43,19 @@ We will require engines to call event observers sequentially. Within a single
   the same observer.
 - Every call to an observer returns before `ExecuteCommand()` returns, and the
   engine doesn't call any observer after `ExecuteCommand()` returns.
-- The engine passes events from the same stream to observers in stream order,
-  that is, in order of their offsets. It doesn't guarantee any order between
-  events from different streams.
-- For each event, the engine calls the observers in the order they were passed
-  to `ExecuteCommand()`.
-- Once an observer returns `satisfied == true` or a non-nil error, the engine
-  calls no further observers.
+- The engine passes events from a single aggregate instance to observers in
+  the order they were recorded. It doesn't guarantee the relative order of
+  events from different handlers or aggregate instances.
 
 We will document these guarantees on `WithEventObserver()`.
 
-We chose this because it's the simplest model for callers. Observers passed to
+We won't guarantee anything more about order, such as the order in which the
+engine calls several observers for the same event. The ordering guarantee
+matches what handlers get from [ADR-23], so an observer can rely on the same
+order as a projection that handles the same events, and engines keep the
+freedom that [ADR-23] gives them.
+
+We chose sequential calls because they are the simplest model for callers. Observers passed to
 the same call may share state without any synchronization, and anything they
 write is safe to read once `ExecuteCommand()` returns. It's also what [runkit]
 and [testkit] already do, so neither needs to change.

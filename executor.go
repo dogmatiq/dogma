@@ -99,15 +99,13 @@ type EventObserver[T Event] func(ctx context.Context, e T) (satisfied bool, err 
 // The engine calls observers one at a time. It never calls two observers
 // concurrently within a single [CommandExecutor].ExecuteCommand call, so
 // observers passed to the same call may share state without further
-// synchronization. It passes events from the same stream to observers in the
-// order they occur within that stream, but it doesn't guarantee any order
-// between events from different streams. For each event, it calls the observers
-// in the order they were passed to ExecuteCommand. Once an observer returns
-// satisfied == true or a non-nil error, the engine calls no further observers.
+// synchronization. Every call to an observer returns before ExecuteCommand
+// returns, and the engine doesn't call any observer after that, so state
+// written by an observer can be read safely once ExecuteCommand has returned.
 //
-// Every call to an observer returns before ExecuteCommand returns, and the
-// engine doesn't call any observer after ExecuteCommand returns. State written
-// by an observer can be read safely once ExecuteCommand has returned.
+// The engine preserves the order of events from a single aggregate instance.
+// It doesn't guarantee the relative order of events from different handlers or
+// aggregate instances.
 func WithEventObserver[T Event](fn EventObserver[T]) ExecuteCommandOption {
 	if fn == nil {
 		panic("event observer cannot be nil")

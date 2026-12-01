@@ -18,8 +18,8 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 - **[ENGINE BC]** `WithEventObserver()` now documents that the engine calls
   event observers one at a time, and that every call returns before
-  `ExecuteCommand()` returns. It also documents the order in which the engine
-  calls observers. See [ADR-38].
+  `ExecuteCommand()` returns. It also documents that observers see events from
+  a single aggregate instance in the order they were recorded. See [ADR-38].
 
 ## [0.26.0] - 2026-11-13
 
