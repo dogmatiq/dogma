@@ -26,9 +26,9 @@ type ApplicationConfigurer interface {
 	//
 	// n is a short human-readable name displayed wherever the application's
 	// identity appears, such as in logs and telemetry signals. The value must
-	// be between 1 and 255 bytes in length, and contain only printable,
-	// non-space UTF-8 characters. Changing the handler's name doesn't affect
-	// its behavior.
+	// be between 1 and 255 bytes in length, start with a letter, as defined by
+	// [unicode.IsLetter], and contain only printable, non-space UTF-8
+	// characters. Changing the application's name doesn't affect its behavior.
 	//
 	// k is a key that uniquely identifies the application. The engine uses the
 	// key to associate application state with the correct application instance
