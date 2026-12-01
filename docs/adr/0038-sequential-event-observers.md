@@ -4,13 +4,10 @@ Date: 2026-12-01
 
 ## Status
 
-Proposed
+Accepted
 
 - References [23. Message order guarantees][ADR-23]
 - References [30. Observe command outcomes via events][ADR-30]
-
-> [!NOTE]
-> This decision has not yet been accepted and is subject to change.
 
 ## Context
 
