@@ -1,4 +1,4 @@
-# 39. Constraints on application-chosen IDs
+# 39. Constraints on application-defined IDs
 
 Date: 2026-12-01
 
@@ -11,7 +11,7 @@ Accepted
 ## Context
 
 [ADR-20] constrains the identifiers that name applications and handlers. Dogma
-places no limit on the IDs that the application chooses at run time — the
+places no limit on the IDs that the application defines at run time — the
 aggregate and process instance IDs returned by `RouteCommandToInstance()` and
 `RouteEventToInstance()`, and the idempotency keys passed to
 `WithIdempotencyKey()`. The only rule is that they're non-empty.

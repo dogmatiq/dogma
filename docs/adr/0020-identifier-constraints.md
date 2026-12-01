@@ -9,7 +9,7 @@ Accepted
 - Amends [9. Immutable application and handler keys](0009-immutable-keys.md)
 - Amends [12. Comparison of Identifiers](0012-identifier-comparison.md)
 - Referenced by [36. Native UUID type][ADR-36]
-- Referenced by [39. Constraints on application-chosen IDs][ADR-39]
+- Referenced by [39. Constraints on application-defined IDs][ADR-39]
 - Amended by [40. Identity names start with a letter][ADR-40]
 
 ## Context
@@ -45,6 +45,6 @@ reject those that do not meet the requirements.
 <!-- references -->
 
 [ADR-36]: 0036-native-uuid-type.md
-[ADR-39]: 0039-application-chosen-id-constraints.md
+[ADR-39]: 0039-application-defined-id-constraints.md
 [ADR-40]: 0040-identity-names-start-with-a-letter.md
 [rfc 9562]: https://rfc-editor.org/rfc/rfc9562.html

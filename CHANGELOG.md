@@ -662,7 +662,7 @@ No engines except [testkit] are able to provide a meaningful implementation of
 
 [ADR-21]: https://github.com/dogmatiq/dogma/blob/main/docs/adr/0021-remove-handler-timeout-hints.md
 [ADR-38]: https://github.com/dogmatiq/dogma/blob/main/docs/adr/0038-sequential-event-observers.md
-[ADR-39]: https://github.com/dogmatiq/dogma/blob/main/docs/adr/0039-application-chosen-id-constraints.md
+[ADR-39]: https://github.com/dogmatiq/dogma/blob/main/docs/adr/0039-application-defined-id-constraints.md
 [ADR-40]: https://github.com/dogmatiq/dogma/blob/main/docs/adr/0040-identity-names-start-with-a-letter.md
 
 <!-- version template
