@@ -24,9 +24,11 @@ The format is based on [Keep a Changelog], and this project adheres to
   between 1 and 1024 bytes of valid UTF-8, and must not contain the NUL
   character (U+0000). Engines must accept every ID that meets this rule. See
   [ADR-39].
-- `Message.MessageDescription()` now recommends descriptions of a single line
-  of 120 characters or fewer, and documents that the engine may truncate longer
-  descriptions.
+- `Message.MessageDescription()`,
+  `AggregateRoot.AggregateInstanceDescription()`,
+  `ProcessRoot.ProcessInstanceDescription()` and `HandlerScope.Log()` now
+  recommend a single line of 120 characters or fewer, and document that the
+  engine may truncate longer text.
 
 ## [0.26.0] - 2026-11-13
 

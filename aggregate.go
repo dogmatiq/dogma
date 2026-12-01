@@ -102,6 +102,9 @@ type AggregateRoot interface {
 	//
 	// The description should not include the instance's identity.
 	//
+	// A single line of 120 characters or fewer is recommended. The engine may
+	// truncate longer descriptions when it stores or displays them.
+	//
 	// Use lowercase with no trailing punctuation. Omit sensitive
 	// information. For example: "3 items, awaiting payment".
 	//

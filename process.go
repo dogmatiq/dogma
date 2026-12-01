@@ -180,6 +180,9 @@ type ProcessRoot interface {
 	// the description may reflect this, for example by using past tense to
 	// indicate that the process has completed.
 	//
+	// A single line of 120 characters or fewer is recommended. The engine may
+	// truncate longer descriptions when it stores or displays them.
+	//
 	// Use lowercase with no trailing punctuation. Omit sensitive
 	// information. For example: "awaiting seller response, offer placed".
 	//
