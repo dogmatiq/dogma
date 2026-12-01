@@ -49,3 +49,4 @@ the ADR documents.
 * [36. Native UUID type](0036-native-uuid-type.md)
 * [37. Expose message IDs](0037-expose-message-ids.md)
 * [38. Sequential event observers](0038-sequential-event-observers.md)
+* [39. Constraints on application-chosen IDs](0039-application-chosen-id-constraints.md)

@@ -18,6 +18,9 @@ type Message interface {
 	// non-technical stakeholders familiar with the application's domain. It's
 	// not intended for display to end users.
 	//
+	// A single line of 120 characters or fewer is recommended. The engine may
+	// truncate longer descriptions when it stores or displays them.
+	//
 	// Use lowercase sentences with no trailing punctuation. Omit sensitive
 	// information and overly specific details that don't alter the message's
 	// intent.

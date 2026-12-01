@@ -45,9 +45,12 @@ type AggregateMessageHandler[R AggregateRoot] interface {
 	// RouteCommandToInstance returns the ID of the aggregate instance that c
 	// targets.
 	//
-	// The return value must be a non-empty string that uniquely identifies the
-	// target instance. For example, in a shopping cart aggregate, the instance
-	// ID might be the customer's ID. RFC 9562 UUIDs are the recommended format.
+	// The return value uniquely identifies the target instance. For example, in
+	// a shopping cart aggregate, the instance ID might be the customer's ID.
+	// RFC 9562 UUIDs are the recommended format.
+	//
+	// The ID must be between 1 and 1024 bytes of valid UTF-8, and must not
+	// contain the NUL character (U+0000).
 	//
 	// Commands routed to the same instance operate on the same state. There's
 	// no need to create an instance in advance - it "exists" once the handler
@@ -98,6 +101,9 @@ type AggregateRoot interface {
 	// It's not intended for display to end users.
 	//
 	// The description should not include the instance's identity.
+	//
+	// A single line of 120 characters or fewer is recommended. The engine may
+	// truncate longer descriptions when it stores or displays them.
 	//
 	// Use lowercase with no trailing punctuation. Omit sensitive
 	// information. For example: "3 items, awaiting payment".
@@ -159,6 +165,9 @@ type AggregateCommandScope[R AggregateRoot] interface {
 
 	// InstanceID returns the ID of the aggregate instance that the [Command]
 	// targets, as returned by [AggregateMessageHandler].RouteCommandToInstance.
+	//
+	// The ID is between 1 and 1024 bytes of valid UTF-8, and doesn't contain
+	// the NUL character (U+0000).
 	InstanceID() string
 
 	// RecordEvent records an [Event] that results from handling the [Command].
