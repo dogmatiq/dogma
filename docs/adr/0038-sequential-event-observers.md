@@ -54,17 +54,12 @@ We will document these guarantees on `WithEventObserver()`.
 
 ### Dismissed alternatives
 
-We considered allowing concurrent calls with no further guarantees. This gives
-engines the most freedom, but every caller whose observers share state would
-need to synchronize it, and an observer could still be running when
-`ExecuteCommand()` returns. That's an easy mistake to make and hard to catch in
-tests.
-
-We also considered allowing concurrent calls, but requiring every call to return
-before `ExecuteCommand()` returns. State written by observers would then be safe
-to read afterwards, but observers that share state would still need to
-synchronize with each other while they run. Neither [runkit] nor [testkit] calls
-observers concurrently, so engines gain little from this freedom.
+We considered allowing the engine to call observers concurrently. This gives
+engines more freedom, but every caller whose observers share state would need to
+synchronize it. Even if we required every call to return before
+`ExecuteCommand()` returns, observers that share state would still need their
+own locking while they run. Neither [runkit] nor [testkit] calls observers
+concurrently, so engines gain little from this freedom.
 
 ## Consequences
 
