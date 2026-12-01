@@ -45,10 +45,12 @@ type ExecuteCommandOption interface {
 // WithIdempotencyKey returns an [ExecuteCommandOption] that sets the
 // [Command]'s idempotency key.
 //
-// An idempotency key is a non-empty string that the caller chooses, and passes
-// on the initial [CommandExecutor].ExecuteCommand call and on every retry of
-// the same command, so that the engine doesn't execute the command more than
-// once.
+// An idempotency key is a string that the caller chooses, and passes on the
+// initial [CommandExecutor].ExecuteCommand call and on every retry of the same
+// command, so that the engine doesn't execute the command more than once.
+//
+// The key must be between 1 and 1024 bytes of valid UTF-8, and must not contain
+// the NUL character (U+0000).
 //
 // By using an idempotency key, the caller accepts responsibility for retrying
 // until [CommandExecutor].ExecuteCommand returns nil. Otherwise, the command

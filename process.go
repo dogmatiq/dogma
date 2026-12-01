@@ -60,9 +60,12 @@ type ProcessMessageHandler[R ProcessRoot] interface {
 	// targets.
 	//
 	// If ok is false, the handler ignores the event. Otherwise, the returned ID
-	// must be a non-empty string that uniquely identifies the target instance.
-	// For example, in a shopping cart checkout process, the instance ID might
-	// be the customer's ID. RFC 9562 UUIDs are the recommended format.
+	// uniquely identifies the target instance. For example, in a shopping cart
+	// checkout process, the instance ID might be the customer's ID. RFC 9562
+	// UUIDs are the recommended format.
+	//
+	// The ID must be between 1 and 1024 bytes of valid UTF-8, and must not
+	// contain the NUL character (U+0000).
 	//
 	// Events routed to the same instance operate on the same state. There's no
 	// need to create an instance in advance - it "exists" once the handler
@@ -231,6 +234,9 @@ type ProcessScope[R ProcessRoot] interface {
 	//
 	// When handling a [Deadline] message, it returns the ID of the instance
 	// that scheduled the deadline.
+	//
+	// The ID is between 1 and 1024 bytes of valid UTF-8, and doesn't contain
+	// the NUL character (U+0000).
 	InstanceID() string
 
 	// Mutate changes the process instance's state by calling fn with the
