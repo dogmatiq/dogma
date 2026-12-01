@@ -7,6 +7,7 @@ Date: 2026-04-03
 Accepted
 
 - References [23. Message order guarantees]
+- Referenced by [38. Sequential event observers]
 
 ## Context
 
@@ -86,3 +87,4 @@ inspecting the handler graph before any work runs.
 
 <!-- references -->
 [23. Message order guarantees]: 0023-message-order-guarantees.md
+[38. Sequential event observers]: 0038-sequential-event-observers.md

@@ -8,6 +8,7 @@ Accepted
 
 - References [22. Remove CRUD application support](0022-remove-crud-application-support.md)
 - Referenced by [30. Observe command outcomes via events](0030-observe-command-outcomes-via-events.md)
+- Referenced by [38. Sequential event observers](0038-sequential-event-observers.md)
 
 ## Context
 

@@ -48,3 +48,4 @@ the ADR documents.
 * [35. Rename timeout to deadline](0035-rename-timeout-to-deadline.md)
 * [36. Native UUID type](0036-native-uuid-type.md)
 * [37. Expose message IDs](0037-expose-message-ids.md)
+* [38. Sequential event observers](0038-sequential-event-observers.md)
