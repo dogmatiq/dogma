@@ -55,10 +55,10 @@ matches what handlers get from [ADR-23], so an observer can rely on the same
 order as a projection that handles the same events, and engines keep the
 freedom that [ADR-23] gives them.
 
-We chose sequential calls because they are the simplest model for callers. Observers passed to
-the same call may share state without any synchronization, and anything they
-write is safe to read once `ExecuteCommand()` returns. It's also what [runkit]
-and [testkit] already do, so neither needs to change.
+We chose sequential calls because they are the simplest model for callers.
+Observers passed to the same call may share state without any synchronization,
+and anything they write is safe to read once `ExecuteCommand()` returns. It's
+also what [runkit] and [testkit] already do, so neither needs to change.
 
 The cost to engines is low. Observers are typically small functions that check
 an event's type or fields, so running them one at a time is unlikely to be the
