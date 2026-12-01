@@ -47,24 +47,10 @@ We will require engines to call event observers sequentially. Within a single
   the order they were recorded. It doesn't guarantee the relative order of
   events from different handlers or aggregate instances.
 
-We will document these guarantees on `WithEventObserver()`.
-
 We won't guarantee anything more about order, such as the order in which the
-engine calls several observers for the same event. The ordering guarantee
-matches what handlers get from [ADR-23], so an observer can rely on the same
-order as a projection that handles the same events, and engines keep the
-freedom that [ADR-23] gives them.
+engine calls several observers for the same event.
 
-We chose sequential calls because they are the simplest model for callers.
-Observers passed to the same call may share state without any synchronization,
-and anything they write is safe to read once `ExecuteCommand()` returns. It's
-also what [runkit] and [testkit] already do, so neither needs to change.
-
-The cost to engines is low. Observers are typically small functions that check
-an event's type or fields, so running them one at a time is unlikely to be the
-slowest part of `ExecuteCommand()`. An engine is still free to load and
-unmarshal events concurrently, as long as it calls the observers themselves one
-at a time.
+We will document these guarantees on `WithEventObserver()`.
 
 ### Dismissed alternatives
 
@@ -85,10 +71,20 @@ observers concurrently, so engines gain little from this freedom.
 Callers can write observers that share plain variables, and read those
 variables once `ExecuteCommand()` returns, without a mutex or atomic operations.
 
+Observers see events in the same order as a projection that handles the same
+events, because the ordering guarantee matches what handlers get from [ADR-23].
+Engines keep the freedom that [ADR-23] gives them.
+
 Engines must not call observers concurrently within a single `ExecuteCommand()`
 call, and must wait for any observer call in progress to return before
 `ExecuteCommand()` returns, including when the caller's context ends. [runkit]
-and [testkit] already behave this way.
+and [testkit] already behave this way, so neither needs to change.
+
+The cost to engines is likely to be low. Observers are typically small functions
+that check an event's type or fields, so running them one at a time is unlikely
+to be the slowest part of `ExecuteCommand()`. Engines are still free to load and
+unmarshal events concurrently, as long as they call the observers themselves one
+at a time.
 
 A slow observer delays the observers after it, and delays `ExecuteCommand()`
 from returning. An observer that blocks indefinitely blocks `ExecuteCommand()`
