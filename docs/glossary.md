@@ -81,8 +81,12 @@ See [`dogma.Application`].
 
 ### Checkpoint offset
 
-The [offset] of the next [event] message that a [projection message handler]
-expects to consume from a specific [event stream].
+The [offset] of the next [event] message that a [message handler] expects to
+consume from a specific [event stream]. A [projection message handler] stores
+its own checkpoint offsets. The [engine] keeps them for a
+[process message handler].
+
+See [Historical events].
 
 ### Command
 
@@ -178,6 +182,14 @@ about that message and defines the messaging operations available to the
 handler.
 
 See [`dogma.HandlerScope`].
+
+### Historical event
+
+An [event] message that was recorded before a [message handler] started
+consuming events of its type, such as when the handler is first deployed or when
+it gains a new [message route].
+
+See [Historical events].
 
 ## I
 
@@ -478,6 +490,10 @@ See [process].
 [stateful]: #stateful
 [stateless]: #stateless
 [deadline]: #deadline
+
+<!-- other documentation -->
+
+[historical events]: historical-events.md
 
 <!-- ADRs -->
 
