@@ -23,7 +23,17 @@ func TestNoResetBehavior(t *testing.T) {
 	}
 }
 
+func TestNoStoreCheckpointOffsetBehavior(t *testing.T) {
+	var v NoStoreCheckpointOffsetBehavior
+
+	_, err := v.StoreCheckpointOffset(t.Context(), nil)
+	if err != ErrNotSupported {
+		t.Fatalf("unexpected error: got %v, want %v", err, ErrNotSupported)
+	}
+}
+
 func init() {
 	assertIsComparable(NoCompactBehavior{})
 	assertIsComparable(NoResetBehavior{})
+	assertIsComparable(NoStoreCheckpointOffsetBehavior{})
 }

@@ -21,6 +21,8 @@ The format is based on [Keep a Changelog], and this project adheres to
   interface. The method stores a checkpoint offset for a stream without
   handling an event, so engines can skip events that the handler doesn't
   consume without reading them again on resume. See [ADR-41].
+- Added `NoStoreCheckpointOffsetBehavior`, an embeddable type for projections
+  that don't support `StoreCheckpointOffset()`.
 
 ### Changed
 

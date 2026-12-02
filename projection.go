@@ -114,6 +114,11 @@ type ProjectionMessageHandler interface {
 	// A non-nil error indicates that the handler encountered a runtime problem
 	// other than an OCC conflict.
 	//
+	// Not all projections can store a checkpoint offset without handling an
+	// event. Embed [NoStoreCheckpointOffsetBehavior] in the handler to indicate
+	// that it's not supported. If the method returns [ErrNotSupported], the
+	// engine must not call it again for this handler.
+	//
 	// The handler may update other data in the same atomic operation, such as
 	// a timestamp that records how up to date the projection is.
 	//
@@ -270,4 +275,23 @@ type NoResetBehavior struct{}
 // Reset returns an error indicating that reset is not supported.
 func (NoResetBehavior) Reset(context.Context, ProjectionResetScope) error {
 	return ErrNotSupported
+}
+
+// NoStoreCheckpointOffsetBehavior is an embeddable type for
+// [ProjectionMessageHandler] implementations that don't support storing a
+// checkpoint offset without handling an event.
+//
+// Embed this type in a [ProjectionMessageHandler] when the projection's
+// storage can't update a checkpoint offset on its own. The engine then reads
+// past events that the handler doesn't consume each time it resumes consuming
+// a stream.
+type NoStoreCheckpointOffsetBehavior struct{}
+
+// StoreCheckpointOffset returns an error indicating that storing a checkpoint
+// offset without handling an event is not supported.
+func (NoStoreCheckpointOffsetBehavior) StoreCheckpointOffset(
+	context.Context,
+	ProjectionStoreCheckpointScope,
+) (uint64, error) {
+	return 0, ErrNotSupported
 }

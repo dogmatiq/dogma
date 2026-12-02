@@ -55,9 +55,12 @@ conflict. An error indicates some other problem.
 projection can keep an "up to date as of" timestamp current while the engine
 skips events.
 
-Unlike `Compact()` and `Reset()`, there's no embeddable helper type with a
-default implementation. A helper that doesn't store anything can't satisfy the
-contract: returning `CheckpointOffset()` reports an OCC conflict, and returning
+Handlers that can't store an offset this way embed
+`NoStoreCheckpointOffsetBehavior`, whose method returns `ErrNotSupported`, as
+`NoResetBehavior` does for `Reset()`. When the method returns
+`ErrNotSupported`, the engine must not call it again for that handler. A helper
+that silently does nothing can't satisfy the contract: returning
+`CheckpointOffset()` reports an OCC conflict, and returning
 `NewCheckpointOffset()` reports a write that never happened.
 
 ## Consequences
@@ -66,7 +69,8 @@ Engines can persist progress past events that a projection doesn't consume,
 which removes redundant reads of event streams on restart and ownership change.
 Engines aren't required to call the method.
 
-Every `ProjectionMessageHandler` implementation must implement the method.
+Every `ProjectionMessageHandler` implementation must implement the method or
+embed `NoStoreCheckpointOffsetBehavior`.
 Handlers built on [projectionkit]'s adaptors get an implementation from the
 adaptor, since storing the offset uses the same OCC store as `HandleEvent()`.
 
