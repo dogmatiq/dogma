@@ -10,75 +10,65 @@ Accepted
 
 ## Context
 
-A projection's checkpoint offset for a stream only advances when the engine
-calls `ProjectionMessageHandler.HandleEvent()`.
+A projection's checkpoint offset records how far through a stream it has got.
+The offset only moves when the projection handles an event.
 
-Streams often contain events that a projection doesn't consume, and the engine
-doesn't deliver those events to the handler. When the engine delivers the next
-event that the handler does consume, `ProjectionEventScope.CheckpointOffset()`
-is lower than that event's offset. The handler stores a checkpoint offset one
-greater than the event's offset, which moves it past the skipped events in a
-single step.
+If the most recent events in a stream are ones the projection doesn't handle,
+the engine reads past them, but the projection's offset stays where it was.
+Next time the engine starts reading that stream, such as after a restart, it
+reads the same events again. If a projection handles no events from a stream at
+all, the engine reads the whole stream every time.
 
-This only happens when there's a consumed event to deliver. Skipped events after
-the last consumed event aren't reflected in the checkpoint offset, so when the
-engine resumes consuming the stream, it reads them again. This happens on every
-restart and every ownership change. In the worst case, a stream contains no
-events that the projection consumes, its checkpoint offset stays at zero, and
-the engine rescans the whole stream every time it resumes.
-
-This is an optimization gap, not a correctness gap. The engine never delivers an
-event the handler hasn't consumed, and OCC still guarantees that each event is
-applied once.
+This wastes work, but doesn't produce wrong results.
 
 ## Decision
 
-We will add an `AdvanceCheckpointOffset()` method to `ProjectionMessageHandler`,
-which accepts a new `ProjectionAdvanceCheckpointOffsetScope`. The scope has the
-same methods as `ProjectionEventScope`, except those that describe the event
-itself:
+We will add an `AdvanceCheckpointOffset()` method to `ProjectionMessageHandler`.
+The engine calls it to move the projection's offset past events that the
+projection doesn't handle.
+
+The method accepts a new `ProjectionAdvanceCheckpointOffsetScope`, which has the
+same methods as `ProjectionEventScope`, minus those that describe a specific
+event:
 
 - `RecordedAt()` returns the time at which the last skipped event occurred
 - `StreamID()` returns the stream's ID
 - `Offset()` returns the offset of the last skipped event
-- `CheckpointOffset()` returns the checkpoint offset that the engine expects
+- `CheckpointOffset()` returns the offset that the engine expects the projection
+  to have stored
 
-The OCC semantics match `HandleEvent()`. If the engine and handler agree on
-`CheckpointOffset()`, the handler atomically stores `Offset() + 1`. Otherwise,
-it modifies nothing. Either way, it returns its checkpoint offset for the
-stream, and a value other than `Offset() + 1` indicates an OCC conflict.
+It works like `HandleEvent()`. If the projection's stored offset matches
+`CheckpointOffset()`, the projection stores `Offset() + 1`. Otherwise, it
+changes nothing. Either way, it returns its stored offset, and the engine
+treats any value other than `Offset() + 1` as an OCC conflict.
 
-The engine guarantees that `Offset()` is never lower than `CheckpointOffset()`,
-so this method only moves a checkpoint offset forward.
+`Offset()` is never lower than `CheckpointOffset()`, so the offset only ever
+moves forward.
 
-We will add a `NoAdvanceCheckpointOffsetBehavior` type that handlers can embed
-when they don't support this method. Its implementation returns
-`ErrNotSupported`, and the engine must not call the method again for a handler
-that returns `ErrNotSupported`.
+We will add a `NoAdvanceCheckpointOffsetBehavior` type for projections that
+don't support this method. It returns `ErrNotSupported`, and the engine must
+not call the method again for a projection that returns `ErrNotSupported`.
 
 ### Dismissed alternatives
 
-We considered making `NoAdvanceCheckpointOffsetBehavior` a no-op, like
-`NoCompactBehavior`. A handler that stores nothing can't satisfy the contract:
-returning `CheckpointOffset()` reports an OCC conflict, and returning
-`Offset() + 1` reports a write that never happened.
+We considered making `NoAdvanceCheckpointOffsetBehavior` do nothing, like
+`NoCompactBehavior`. That can't work. Returning `CheckpointOffset()` reports a
+conflict, and returning `Offset() + 1` claims a change that never happened.
 
-We considered allowing the engine to move a checkpoint offset backwards. Doing
-so without changing the projection's data would apply events twice.
-`Reset()` already moves offsets backwards, and clears the data at the same time.
+We considered letting the engine move the offset backwards. Moving it backwards
+without changing the projection's data would apply events twice. `Reset()`
+already moves offsets backwards, and clears the data at the same time.
 
 ## Consequences
 
-Engines can record progress past events that a projection doesn't consume, so
-they no longer read the same events again on restart and ownership change.
-Engines aren't required to call the method.
+Engines don't need to read the same events again each time they start reading a
+stream. Calling the method is optional.
 
-A projection can use `RecordedAt()` to keep an "up to date as of" timestamp
-current while the engine skips events.
+A projection can use `RecordedAt()` to keep an "up to date as of" time current,
+even when it isn't handling events.
 
-Every existing projection implementation now requires an additional method.
-[projectionkit]'s adaptors must implement it using the same OCC store as
-`HandleEvent()`. Other handlers can embed `NoAdvanceCheckpointOffsetBehavior`.
+Every projection needs the new method. [projectionkit]'s adaptors must implement
+it, and other projections can embed `NoAdvanceCheckpointOffsetBehavior`.
 
 [enginekit] and [testkit] need to support the new method, and engines that call
 it must implement the new scope.
