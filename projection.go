@@ -47,10 +47,10 @@ type ProjectionMessageHandler interface {
 	// HandleEvent updates the projection to reflect the occurrence of an
 	// [Event].
 	//
-	// The [ProjectionEventScope] s exposes the ID of the event stream to which
-	// the incoming event belongs, the event's offset within that stream, and
-	// the checkpoint offset at which the engine expects the handler to resume
-	// consuming from the stream.
+	// s exposes the ID of the event stream to which the incoming event
+	// belongs, the event's offset within that stream, and the checkpoint offset
+	// at which the engine expects the handler to resume consuming from the
+	// stream.
 	//
 	// If the engine and handler agree on the checkpoint offset, the handler
 	// must atomically apply the event and update its checkpoint offset to one
