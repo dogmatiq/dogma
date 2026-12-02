@@ -42,20 +42,21 @@ AdvanceCheckpointOffset(
 ) (cp uint64, err error)
 ```
 
-`ProjectionAdvanceCheckpointOffsetScope` exposes `StreamID()`,
-`CheckpointOffset()`, `NewCheckpointOffset()` and `RecordedAt()`, in addition to
-`HandlerScope`.
+`ProjectionAdvanceCheckpointOffsetScope` exposes `RecordedAt()`, `StreamID()`,
+`Offset()` and `CheckpointOffset()`, in addition to `HandlerScope`. It mirrors
+`ProjectionEventScope`, without the event itself: `Offset()` and `RecordedAt()`
+describe the last event that the engine skipped.
 
-The engine guarantees that `NewCheckpointOffset()` is always greater than
-`CheckpointOffset()`. Moving a checkpoint offset backwards without changing the
-projection's data would apply events twice, and `HandleEvent()` already only
-moves the offset forward. `Reset()` remains the way to move an offset
+The engine guarantees that `Offset()` is never lower than `CheckpointOffset()`,
+so the checkpoint offset only moves forward. Moving a checkpoint offset
+backwards without changing the projection's data would apply events twice, and
+`HandleEvent()` already only moves the offset forward. `Reset()` remains the way to move an offset
 backwards, because it clears the data at the same time.
 
 The OCC semantics match `HandleEvent()`. If the engine and handler agree on
-`CheckpointOffset()`, the handler atomically stores `NewCheckpointOffset()`.
+`CheckpointOffset()`, the handler atomically stores `Offset() + 1`.
 Otherwise, it modifies nothing. Either way, it returns its checkpoint offset
-for the stream, and a value other than `NewCheckpointOffset()` signals an OCC
+for the stream, and a value other than `Offset() + 1` signals an OCC
 conflict. An error indicates some other problem.
 
 `RecordedAt()` returns the time at which the last skipped event occurred, so a
@@ -68,7 +69,7 @@ Handlers that can't advance an offset this way embed
 `ErrNotSupported`, the engine must not call it again for that handler. A helper
 that silently does nothing can't satisfy the contract: returning
 `CheckpointOffset()` reports an OCC conflict, and returning
-`NewCheckpointOffset()` reports a write that never happened.
+`Offset() + 1` reports a write that never happened.
 
 ## Consequences
 

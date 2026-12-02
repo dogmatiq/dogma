@@ -98,20 +98,22 @@ type ProjectionMessageHandler interface {
 	// when it resumes consuming from the stream.
 	//
 	// The [ProjectionAdvanceCheckpointOffsetScope] s exposes the ID of the event
-	// stream, the checkpoint offset at which the engine expects the handler to
-	// resume consuming from the stream, and the new checkpoint offset. The
-	// engine guarantees that the new checkpoint offset is always greater than
-	// the current one. Use [ProjectionMessageHandler].Reset to move a
-	// checkpoint offset backwards.
+	// stream, the offset of the last event that the engine skipped, and the
+	// checkpoint offset at which the engine expects the handler to resume
+	// consuming from the stream. The last skipped event's offset is never lower
+	// than the checkpoint offset, so this method only ever moves a checkpoint
+	// offset forward. Use [ProjectionMessageHandler].Reset to move a checkpoint
+	// offset backwards.
 	//
 	// If the engine and handler agree on the checkpoint offset, the handler
-	// must atomically update its checkpoint offset to the new checkpoint
-	// offset. Otherwise, the handler must not modify any data.
+	// must atomically update its checkpoint offset to one greater than the last
+	// skipped event's offset. Otherwise, the handler must not modify any data.
 	//
-	// In either case, the method returns cp, the handler's checkpoint offset
-	// for this stream. If cp is equal to the new checkpoint offset, the engine
-	// considers the checkpoint offset advanced successfully. Otherwise, an OCC conflict has
-	// occurred, and the engine resumes delivering events starting at cp.
+	// In either case, the method returns cp, the new checkpoint offset for this
+	// stream. If cp is one greater than the last skipped event's offset, the
+	// engine considers the checkpoint offset advanced successfully. Otherwise,
+	// an OCC conflict has occurred, and the engine resumes delivering events
+	// starting at cp.
 	//
 	// A non-nil error indicates that the handler encountered a runtime problem
 	// other than an OCC conflict.
@@ -126,8 +128,8 @@ type ProjectionMessageHandler interface {
 	//
 	// See:
 	//  - [ProjectionAdvanceCheckpointOffsetScope].StreamID
+	//  - [ProjectionAdvanceCheckpointOffsetScope].Offset
 	//  - [ProjectionAdvanceCheckpointOffsetScope].CheckpointOffset
-	//  - [ProjectionAdvanceCheckpointOffsetScope].NewCheckpointOffset
 	AdvanceCheckpointOffset(
 		ctx context.Context,
 		s ProjectionAdvanceCheckpointOffsetScope,
@@ -217,24 +219,23 @@ type ProjectionEventScope interface {
 type ProjectionAdvanceCheckpointOffsetScope interface {
 	HandlerScope
 
+	// RecordedAt returns the time at which the last [Event] that the engine
+	// skipped occurred.
+	RecordedAt() time.Time
+
 	// StreamID returns the RFC 9562 UUID that identifies the event stream.
 	StreamID() uuid.UUID
+
+	// Offset returns the zero-based offset of the last [Event] that the engine
+	// skipped.
+	//
+	// It's never lower than
+	// [ProjectionAdvanceCheckpointOffsetScope].CheckpointOffset.
+	Offset() uint64
 
 	// CheckpointOffset returns the offset from which the handler should resume
 	// handling events from this stream, according to the engine.
 	CheckpointOffset() uint64
-
-	// NewCheckpointOffset returns the checkpoint offset that the handler must
-	// store for this stream.
-	//
-	// It's always greater than
-	// [ProjectionAdvanceCheckpointOffsetScope].CheckpointOffset.
-	NewCheckpointOffset() uint64
-
-	// RecordedAt returns the time at which the last [Event] that the engine
-	// skipped occurred. That's the event at the offset one less than
-	// [ProjectionAdvanceCheckpointOffsetScope].NewCheckpointOffset.
-	RecordedAt() time.Time
 }
 
 // ProjectionCompactScope represents the context within which a
