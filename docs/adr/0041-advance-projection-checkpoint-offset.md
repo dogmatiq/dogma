@@ -13,16 +13,19 @@ Accepted
 A projection's checkpoint offset for a stream only advances when the engine
 calls `ProjectionMessageHandler.HandleEvent()`.
 
-Streams often contain events that a projection doesn't consume. When the engine
-delivers an event, `ProjectionEventScope.CheckpointOffset()` may be lower than
-the event's offset, so handling it advances the checkpoint offset past any
-unconsumed events before it. But the engine can only do this when there's a
-consumed event to deliver. Unconsumed events after the last consumed event
-aren't reflected in the checkpoint offset, so when the engine resumes consuming
-the stream, it reads them again. This happens on every restart and every
-ownership change. In the worst case, a stream contains no events that the
-projection consumes, its checkpoint offset stays at zero, and the engine rescans
-the whole stream every time it resumes.
+Streams often contain events that a projection doesn't consume, and the engine
+doesn't deliver those events to the handler. When the engine delivers the next
+event that the handler does consume, `ProjectionEventScope.CheckpointOffset()`
+is lower than that event's offset. The handler stores a checkpoint offset one
+greater than the event's offset, which moves it past the skipped events in a
+single step.
+
+This only happens when there's a consumed event to deliver. Skipped events after
+the last consumed event aren't reflected in the checkpoint offset, so when the
+engine resumes consuming the stream, it reads them again. This happens on every
+restart and every ownership change. In the worst case, a stream contains no
+events that the projection consumes, its checkpoint offset stays at zero, and
+the engine rescans the whole stream every time it resumes.
 
 This is an optimization gap, not a correctness gap. The engine never delivers an
 event the handler hasn't consumed, and OCC still guarantees that each event is
