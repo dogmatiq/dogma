@@ -14,10 +14,12 @@ A projection's checkpoint offset for a stream only advances when the engine
 calls `ProjectionMessageHandler.HandleEvent()`. The engine has no way to tell
 the handler to store an offset beyond events that the handler doesn't consume.
 
-`ProjectionEventScope.CheckpointOffset()` already allows the engine to skip
-those events while it's delivering. But the handler's stored offset stays at
-the last event it handled, so when the engine resumes consuming the stream, it
-reads past the same irrelevant events again. This happens on every restart and
+When the engine calls `HandleEvent()`, it can already skip over events that the
+handler doesn't consume, because `ProjectionEventScope.CheckpointOffset()` may
+be lower than the offset of the event being handled. But nothing records that
+the engine skipped the events after the last one the handler consumed. The
+handler's stored offset stays just past that event, so when the engine resumes
+consuming the stream, it reads the same irrelevant events again. This happens on every restart and
 every ownership change. In the worst case, a stream contains no events that the
 projection handles, its checkpoint offset stays at zero, and the engine rescans
 the whole stream every time it resumes.
