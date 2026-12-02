@@ -55,7 +55,7 @@ covers moving backwards, by clearing the data at the same time.
 ## Consequences
 
 Engines no longer need to read the same events again each time they start
-reading a stream. Doing so is optional for engines.
+reading a stream. Engines aren't required to use the new method.
 
 Every projection needs to implement the new method or explicitly opt out.
 [projectionkit]'s adaptors can support it using the same storage they use to
