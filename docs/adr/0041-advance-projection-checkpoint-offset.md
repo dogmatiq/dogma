@@ -24,54 +24,44 @@ This wastes work, but doesn't produce wrong results.
 ## Decision
 
 We will add an `AdvanceCheckpointOffset()` method to `ProjectionMessageHandler`.
-The engine calls it to move the projection's offset past events that the
-projection doesn't handle.
+The engine calls it to tell the projection that it has read past events the
+projection doesn't handle, so that the projection can record that progress.
 
-The method accepts a new `ProjectionAdvanceCheckpointOffsetScope`, which has the
-same methods as `ProjectionEventScope` except `MessageID()`. `RecordedAt()` and
-`Offset()` describe the last event that the engine skipped:
+Advancing the offset follows the same OCC rules as handling an event. The
+projection only records the new offset if it agrees with the engine about where
+it's up to. Otherwise, it records nothing and tells the engine where it's
+actually up to.
 
-- `RecordedAt()` returns the time at which the last skipped event occurred
-- `StreamID()` returns the stream's ID
-- `Offset()` returns the offset of the last skipped event
-- `CheckpointOffset()` returns the offset that the engine expects the projection
-  to have stored
+The offset only moves forward.
 
-It works like `HandleEvent()`. If the projection's stored offset matches
-`CheckpointOffset()`, the projection stores `Offset() + 1`. Otherwise, it
-changes nothing. Either way, it returns its stored offset, and the engine
-treats any value other than `Offset() + 1` as an OCC conflict.
+The engine also tells the projection when the last skipped event occurred, so
+the projection can track how up to date it is even while it isn't handling
+events.
 
-`Offset()` is never lower than `CheckpointOffset()`, so the offset only ever
-moves forward.
-
-We will add a `NoAdvanceCheckpointOffsetBehavior` type for projections that
-don't support this method. It returns `ErrNotSupported`, and the engine must
-not call the method again for a projection that returns `ErrNotSupported`.
+A projection may choose not to support this. The engine then stops asking it to
+advance its offset, and reads the skipped events again as it does today.
 
 ### Dismissed alternatives
 
-We considered making `NoAdvanceCheckpointOffsetBehavior` do nothing, like
-`NoCompactBehavior`. That can't work. Returning `CheckpointOffset()` reports a
-conflict, and returning `Offset() + 1` claims a change that never happened.
+We considered letting a projection opt out by silently ignoring the request, as
+`NoCompactBehavior` does for compaction. That doesn't work, because the
+projection would have to report either a conflict that didn't happen or progress
+that it didn't record.
 
-We considered letting the engine move the offset backwards. Moving it backwards
-without changing the projection's data would apply events twice. `Reset()`
-already moves offsets backwards, and clears the data at the same time.
+We considered letting the engine move the offset backwards. Doing so without
+also undoing the projection's data would apply events twice. `Reset()` already
+covers moving backwards, by clearing the data at the same time.
 
 ## Consequences
 
-Engines don't need to read the same events again each time they start reading a
-stream. Calling the method is optional.
+Engines no longer need to read the same events again each time they start
+reading a stream. Doing so is optional for engines.
 
-A projection can use `RecordedAt()` to keep an "up to date as of" time current,
-even when it isn't handling events.
+Every projection needs to implement the new method or explicitly opt out.
+[projectionkit]'s adaptors can support it using the same storage they use to
+track offsets today.
 
-Every projection needs the new method. [projectionkit]'s adaptors must implement
-it, and other projections can embed `NoAdvanceCheckpointOffsetBehavior`.
-
-[enginekit] and [testkit] need to support the new method, and engines that call
-it must implement the new scope.
+[enginekit] and [testkit] need to support the new method.
 
 <!-- references -->
 
