@@ -93,9 +93,9 @@ type ProjectionMessageHandler interface {
 	// AdvanceCheckpointOffset advances the handler's checkpoint offset for a
 	// stream past events that the handler doesn't consume.
 	//
-	// The [ProjectionAdvanceCheckpointOffsetScope] s exposes the ID of the event
-	// stream, the offset of the last skipped event, and the checkpoint offset at
-	// which the engine expects the handler to resume consuming from the stream.
+	// s exposes the ID of the event stream, the offset of the last skipped
+	// event, and the checkpoint offset at which the engine expects the handler
+	// to resume consuming from the stream.
 	//
 	// If the engine and handler agree on the checkpoint offset, the handler
 	// must atomically update its checkpoint offset to one greater than the last
