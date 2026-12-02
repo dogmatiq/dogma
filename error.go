@@ -10,7 +10,7 @@ var (
 	//  - [AggregateRoot].MarshalBinary
 	//  - [AggregateRoot].UnmarshalBinary
 	//  - [ProjectionMessageHandler].Reset
-	//  - [ProjectionMessageHandler].StoreCheckpointOffset
+	//  - [ProjectionMessageHandler].AdvanceCheckpointOffset
 	ErrNotSupported = errors.New("not supported")
 
 	// ErrEventObserverNotSatisfied is returned when [WithEventObserver] is used
