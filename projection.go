@@ -47,21 +47,21 @@ type ProjectionMessageHandler interface {
 	// HandleEvent updates the projection to reflect the occurrence of an
 	// [Event].
 	//
-	// The [ProjectionEventScope] s exposes the ID of the event stream to which
-	// the incoming event belongs, the event's offset within that stream, and
-	// the checkpoint offset at which the engine expects the handler to resume
-	// consuming from the stream.
+	// s exposes the ID of the event stream to which the incoming event
+	// belongs, the event's offset within that stream, and the checkpoint offset
+	// at which the engine expects the handler to resume consuming from the
+	// stream.
 	//
 	// If the engine and handler agree on the checkpoint offset, the handler
 	// must atomically apply the event and update its checkpoint offset to one
 	// greater than the incoming event's offset. Otherwise, the handler must not
 	// modify any data.
 	//
-	// In either case, the method returns cp, the new checkpoint offset for this
-	// stream. If cp is one greater than the offset of the incoming event, the
-	// engine considers the event handled successfully. Otherwise, an OCC
-	// conflict has occurred, and the engine resumes delivering events starting
-	// at cp.
+	// In either case, the method returns cp, the handler's checkpoint offset
+	// for this stream. If cp is one greater than the offset of the incoming
+	// event, the engine considers the event handled successfully. Otherwise, an
+	// OCC conflict has occurred, and the engine resumes delivering events
+	// starting at cp.
 	//
 	// A non-nil error indicates that the handler encountered a runtime problem
 	// other than an OCC conflict.
@@ -89,6 +89,38 @@ type ProjectionMessageHandler interface {
 	//
 	// id is the RFC 9562 UUID that identifies the event stream.
 	CheckpointOffset(ctx context.Context, id uuid.UUID) (uint64, error)
+
+	// AdvanceCheckpointOffset advances the handler's checkpoint offset for a
+	// stream past events that the handler doesn't consume.
+	//
+	// s exposes the ID of the event stream, the offset of the last skipped
+	// event, and the checkpoint offset at which the engine expects the handler
+	// to resume consuming from the stream.
+	//
+	// If the engine and handler agree on the checkpoint offset, the handler
+	// must atomically update its checkpoint offset to one greater than the last
+	// skipped event's offset. Otherwise, the handler must not modify any data.
+	//
+	// In either case, the method returns cp, the handler's checkpoint offset
+	// for this stream. If cp is one greater than the last skipped event's
+	// offset, the engine considers the checkpoint offset advanced. Otherwise,
+	// an OCC conflict has occurred.
+	//
+	// A non-nil error indicates that the handler encountered a runtime problem
+	// other than an OCC conflict.
+	//
+	// Not all projections can advance a checkpoint offset this way. Embed
+	// [NoAdvanceCheckpointOffsetBehavior] in the handler to indicate that it's
+	// not supported.
+	//
+	// See:
+	//  - [ProjectionAdvanceCheckpointOffsetScope].StreamID
+	//  - [ProjectionAdvanceCheckpointOffsetScope].Offset
+	//  - [ProjectionAdvanceCheckpointOffsetScope].CheckpointOffset
+	AdvanceCheckpointOffset(
+		ctx context.Context,
+		s ProjectionAdvanceCheckpointOffsetScope,
+	) (cp uint64, err error)
 
 	// Compact reduces the projection's size by removing or consolidating data.
 	//
@@ -168,6 +200,30 @@ type ProjectionEventScope interface {
 	CheckpointOffset() uint64
 }
 
+// ProjectionAdvanceCheckpointOffsetScope represents the context within which a
+// [ProjectionMessageHandler] advances its checkpoint offset past events that
+// it doesn't consume.
+type ProjectionAdvanceCheckpointOffsetScope interface {
+	HandlerScope
+
+	// RecordedAt returns the time at which the last skipped [Event] occurred.
+	RecordedAt() time.Time
+
+	// StreamID returns the RFC 9562 UUID that identifies the event stream.
+	StreamID() uuid.UUID
+
+	// Offset returns the zero-based offset of the last skipped [Event] within
+	// the stream.
+	//
+	// It's never lower than the checkpoint offset, so the checkpoint offset
+	// only moves forward.
+	Offset() uint64
+
+	// CheckpointOffset returns the offset from which the handler should resume
+	// handling events from this stream, according to the engine.
+	CheckpointOffset() uint64
+}
+
 // ProjectionCompactScope represents the context within which a
 // [ProjectionMessageHandler] compacts its data.
 type ProjectionCompactScope interface {
@@ -209,4 +265,22 @@ type NoResetBehavior struct{}
 // Reset returns an error indicating that reset is not supported.
 func (NoResetBehavior) Reset(context.Context, ProjectionResetScope) error {
 	return ErrNotSupported
+}
+
+// NoAdvanceCheckpointOffsetBehavior is an embeddable type for
+// [ProjectionMessageHandler] implementations that don't support advancing a
+// checkpoint offset without handling an event.
+//
+// Embed this type in a [ProjectionMessageHandler] when the projection's
+// storage can't advance a checkpoint offset on its own.
+type NoAdvanceCheckpointOffsetBehavior struct{}
+
+// AdvanceCheckpointOffset returns an error indicating that advancing a
+// checkpoint offset is not supported. The engine doesn't call it again for
+// this handler.
+func (NoAdvanceCheckpointOffsetBehavior) AdvanceCheckpointOffset(
+	context.Context,
+	ProjectionAdvanceCheckpointOffsetScope,
+) (uint64, error) {
+	return 0, ErrNotSupported
 }

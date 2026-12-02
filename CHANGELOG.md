@@ -14,6 +14,16 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- **[BC]** Added `AdvanceCheckpointOffset()` method to
+  `ProjectionMessageHandler`, and the `ProjectionAdvanceCheckpointOffsetScope`
+  interface. The method advances a checkpoint offset for a stream without
+  handling an event, so engines can skip events that the handler doesn't
+  consume without reading them again on resume. See [ADR-41].
+- Added `NoAdvanceCheckpointOffsetBehavior`, an embeddable type for projections
+  that don't support `AdvanceCheckpointOffset()`.
+
 ### Changed
 
 - **[ENGINE BC]** `WithEventObserver()` now documents that the engine calls
@@ -664,6 +674,7 @@ No engines except [testkit] are able to provide a meaningful implementation of
 [ADR-38]: https://github.com/dogmatiq/dogma/blob/main/docs/adr/0038-sequential-event-observers.md
 [ADR-39]: https://github.com/dogmatiq/dogma/blob/main/docs/adr/0039-application-defined-id-constraints.md
 [ADR-40]: https://github.com/dogmatiq/dogma/blob/main/docs/adr/0040-identity-names-start-with-a-letter.md
+[ADR-41]: https://github.com/dogmatiq/dogma/blob/main/docs/adr/0041-advance-projection-checkpoint-offset.md
 
 <!-- version template
 ## [0.0.1] - YYYY-MM-DD
