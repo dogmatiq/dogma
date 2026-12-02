@@ -90,6 +90,42 @@ type ProjectionMessageHandler interface {
 	// id is the RFC 9562 UUID that identifies the event stream.
 	CheckpointOffset(ctx context.Context, id uuid.UUID) (uint64, error)
 
+	// StoreCheckpointOffset updates the handler's checkpoint offset for a
+	// stream without handling an event.
+	//
+	// The engine may call this method after skipping events that the handler
+	// doesn't consume, so that it doesn't need to read past those events again
+	// when it resumes consuming from the stream.
+	//
+	// The [ProjectionStoreCheckpointScope] s exposes the ID of the event
+	// stream, the checkpoint offset at which the engine expects the handler to
+	// resume consuming from the stream, and the new checkpoint offset to
+	// store.
+	//
+	// If the engine and handler agree on the checkpoint offset, the handler
+	// must atomically update its checkpoint offset to the new checkpoint
+	// offset. Otherwise, the handler must not modify any data.
+	//
+	// In either case, the method returns cp, the handler's checkpoint offset
+	// for this stream. If cp is equal to the new checkpoint offset, the engine
+	// considers the offset stored successfully. Otherwise, an OCC conflict has
+	// occurred, and the engine resumes delivering events starting at cp.
+	//
+	// A non-nil error indicates that the handler encountered a runtime problem
+	// other than an OCC conflict.
+	//
+	// The handler may update other data in the same atomic operation, such as
+	// a timestamp that records how up to date the projection is.
+	//
+	// See:
+	//  - [ProjectionStoreCheckpointScope].StreamID
+	//  - [ProjectionStoreCheckpointScope].CheckpointOffset
+	//  - [ProjectionStoreCheckpointScope].NewCheckpointOffset
+	StoreCheckpointOffset(
+		ctx context.Context,
+		s ProjectionStoreCheckpointScope,
+	) (cp uint64, err error)
+
 	// Compact reduces the projection's size by removing or consolidating data.
 	//
 	// The handler might delete obsolete entries, merge fine-grained data into
@@ -166,6 +202,31 @@ type ProjectionEventScope interface {
 	// It may be lower than the incoming event's offset when the stream contains
 	// event types that the handler doesn't consume.
 	CheckpointOffset() uint64
+}
+
+// ProjectionStoreCheckpointScope represents the context within which a
+// [ProjectionMessageHandler] stores a checkpoint offset without handling an
+// [Event].
+type ProjectionStoreCheckpointScope interface {
+	HandlerScope
+
+	// StreamID returns the RFC 9562 UUID that identifies the event stream.
+	StreamID() uuid.UUID
+
+	// CheckpointOffset returns the offset from which the handler should resume
+	// handling events from this stream, according to the engine.
+	CheckpointOffset() uint64
+
+	// NewCheckpointOffset returns the checkpoint offset that the handler must
+	// store for this stream.
+	//
+	// It's always greater than [ProjectionStoreCheckpointScope].CheckpointOffset.
+	NewCheckpointOffset() uint64
+
+	// RecordedAt returns the time at which the last [Event] that the engine
+	// skipped occurred. That's the event at the offset one less than
+	// [ProjectionStoreCheckpointScope].NewCheckpointOffset.
+	RecordedAt() time.Time
 }
 
 // ProjectionCompactScope represents the context within which a

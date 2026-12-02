@@ -1,0 +1,83 @@
+# 41. Store a projection checkpoint offset without handling an event
+
+Date: 2026-12-02
+
+## Status
+
+Accepted
+
+- References [26. Event-stream based projection OCC][ADR-26]
+
+## Context
+
+A projection's checkpoint offset for a stream only advances when the engine
+calls `ProjectionMessageHandler.HandleEvent()`. The engine has no way to tell
+the handler to store an offset beyond events that the handler doesn't consume.
+
+`ProjectionEventScope.CheckpointOffset()` already allows the engine to skip
+those events while it's delivering. But the handler's stored offset stays at
+the last event it handled, so when the engine resumes consuming the stream, it
+reads past the same irrelevant events again. This happens on every restart and
+every ownership change. In the worst case, a stream contains no events that the
+projection handles, its checkpoint offset stays at zero, and the engine rescans
+the whole stream every time it resumes.
+
+This is an optimization gap, not a correctness gap. The engine never delivers
+an event the handler hasn't consumed, and OCC still guarantees that each event
+is applied once.
+
+Adding a method to `ProjectionMessageHandler` after 1.0.0 would break every
+implementation, and an optional interface would be clunkier for engines, so the
+decision needs to be made before 1.0.0.
+
+## Decision
+
+Add a required `StoreCheckpointOffset()` method to `ProjectionMessageHandler`:
+
+```go
+StoreCheckpointOffset(
+    ctx context.Context,
+    s ProjectionStoreCheckpointScope,
+) (cp uint64, err error)
+```
+
+`ProjectionStoreCheckpointScope` exposes `StreamID()`, `CheckpointOffset()`,
+`NewCheckpointOffset()` and `RecordedAt()`, in addition to `HandlerScope`.
+
+The OCC semantics match `HandleEvent()`. If the engine and handler agree on
+`CheckpointOffset()`, the handler atomically stores `NewCheckpointOffset()`.
+Otherwise, it modifies nothing. Either way, it returns its checkpoint offset
+for the stream, and a value other than `NewCheckpointOffset()` signals an OCC
+conflict. An error indicates some other problem.
+
+`RecordedAt()` returns the time at which the last skipped event occurred, so a
+projection can keep an "up to date as of" timestamp current while the engine
+skips events.
+
+Unlike `Compact()` and `Reset()`, there's no embeddable helper type with a
+default implementation. A helper that doesn't store anything can't satisfy the
+contract: returning `CheckpointOffset()` reports an OCC conflict, and returning
+`NewCheckpointOffset()` reports a write that never happened.
+
+## Consequences
+
+Engines can persist progress past events that a projection doesn't consume,
+which removes redundant reads of event streams on restart and ownership change.
+Engines aren't required to call the method.
+
+Every `ProjectionMessageHandler` implementation must implement the method.
+Handlers built on [projectionkit]'s adaptors get an implementation from the
+adaptor, since storing the offset uses the same OCC store as `HandleEvent()`.
+
+The scope is an interface rather than plain arguments, so methods can be added
+to it after 1.0.0 without breaking handlers. A candidate is whether the engine
+has reached the head of the stream.
+
+The name pairs with the existing `CheckpointOffset()` getter, and the scope is
+named after its method, following `ProjectionCompactScope` and
+`ProjectionResetScope`.
+
+<!-- references -->
+
+[ADR-26]: 0026-event-stream-based-projection-occ.md
+[projectionkit]: https://github.com/dogmatiq/projectionkit
