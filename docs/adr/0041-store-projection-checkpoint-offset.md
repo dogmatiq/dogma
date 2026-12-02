@@ -29,8 +29,7 @@ an event the handler hasn't consumed, and OCC still guarantees that each event
 is applied once.
 
 Adding a method to `ProjectionMessageHandler` after 1.0.0 would break every
-implementation, and an optional interface would be clunkier for engines, so the
-decision needs to be made before 1.0.0.
+implementation, so the decision needs to be made before 1.0.0.
 
 ## Decision
 
