@@ -1,4 +1,4 @@
-# 41. Advance a projection checkpoint offset without handling an event
+# 41. Advancing projection checkpoint offsets
 
 Date: 2026-12-02
 
