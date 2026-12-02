@@ -51,3 +51,4 @@ the ADR documents.
 * [38. Sequential event observers](0038-sequential-event-observers.md)
 * [39. Constraints on application-defined IDs](0039-application-defined-id-constraints.md)
 * [40. Identity names start with a letter](0040-identity-names-start-with-a-letter.md)
+* [41. Advancing projection checkpoint offsets](0041-advance-projection-checkpoint-offset.md)
