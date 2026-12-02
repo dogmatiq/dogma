@@ -57,11 +57,11 @@ type ProjectionMessageHandler interface {
 	// greater than the incoming event's offset. Otherwise, the handler must not
 	// modify any data.
 	//
-	// In either case, the method returns cp, the new checkpoint offset for this
-	// stream. If cp is one greater than the offset of the incoming event, the
-	// engine considers the event handled successfully. Otherwise, an OCC
-	// conflict has occurred, and the engine resumes delivering events starting
-	// at cp.
+	// In either case, the method returns cp, the handler's checkpoint offset
+	// for this stream. If cp is one greater than the offset of the incoming
+	// event, the engine considers the event handled successfully. Otherwise, an
+	// OCC conflict has occurred, and the engine resumes delivering events
+	// starting at cp.
 	//
 	// A non-nil error indicates that the handler encountered a runtime problem
 	// other than an OCC conflict.
@@ -101,10 +101,10 @@ type ProjectionMessageHandler interface {
 	// must atomically update its checkpoint offset to one greater than the last
 	// skipped event's offset. Otherwise, the handler must not modify any data.
 	//
-	// In either case, the method returns cp, the new checkpoint offset for this
-	// stream. If cp is one greater than the last skipped event's offset, the
-	// engine considers the checkpoint offset advanced. Otherwise, an OCC
-	// conflict has occurred.
+	// In either case, the method returns cp, the handler's checkpoint offset
+	// for this stream. If cp is one greater than the last skipped event's
+	// offset, the engine considers the checkpoint offset advanced. Otherwise,
+	// an OCC conflict has occurred.
 	//
 	// A non-nil error indicates that the handler encountered a runtime problem
 	// other than an OCC conflict.
