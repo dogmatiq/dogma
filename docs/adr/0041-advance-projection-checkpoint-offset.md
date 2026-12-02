@@ -28,8 +28,8 @@ The engine calls it to move the projection's offset past events that the
 projection doesn't handle.
 
 The method accepts a new `ProjectionAdvanceCheckpointOffsetScope`, which has the
-same methods as `ProjectionEventScope`, minus those that describe a specific
-event:
+same methods as `ProjectionEventScope` except `MessageID()`. `RecordedAt()` and
+`Offset()` describe the last event that the engine skipped:
 
 - `RecordedAt()` returns the time at which the last skipped event occurred
 - `StreamID()` returns the stream's ID
