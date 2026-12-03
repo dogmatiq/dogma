@@ -86,8 +86,6 @@ consume from a specific [event stream]. A [projection message handler] stores
 its own checkpoint offsets. The [engine] keeps them for a
 [process message handler].
 
-See [historical event delivery].
-
 ### Command
 
 A [message] that represents a request for the [application] to perform an
@@ -482,10 +480,6 @@ See [process].
 [stateful]: #stateful
 [stateless]: #stateless
 [deadline]: #deadline
-
-<!-- other documentation -->
-
-[historical event delivery]: historical-event-delivery.md
 
 <!-- ADRs -->
 
