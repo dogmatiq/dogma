@@ -89,8 +89,8 @@ outcomes.
 | **It returns an error.**                                                                                                                                | The engine ignores the snapshot and builds the root from the instance's historical events. Loading takes longer, but the root is correct.                         | The instance handles nothing until you deploy a version that can read its state. The stored state isn't harmed.                                         |
 | **It misreads the data.** It returns no error, but the root's values differ from those that the new version would have produced from the same messages. | The handler makes its decisions from wrong values, and can record the wrong events. Recorded events are permanent. The next snapshot is a copy of the wrong root. | The handler makes its decisions from wrong values. The next call to `Mutate()` replaces the stored state, which was the only copy, with the wrong root. |
 
-A misread is the worst outcome. The rest of this document shows which changes cause
-a misread, and how to get one of the other two outcomes instead:
+A misread is the worst outcome. The rest of this document shows which changes
+cause a misread, and how to get one of the other two outcomes instead:
 
 - For an aggregate, make `UnmarshalBinary()` reject any snapshot from the old
   version. See [changing an aggregate root].
