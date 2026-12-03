@@ -9,8 +9,8 @@ methods, see the [API documentation].
 Documents that build understanding of how Dogma works, and why.
 
 - [Concepts] — a primer on Dogma's core concepts. Start here.
-- [Evolving aggregate and process roots] — what can go wrong when a new version
-  of your application reads root data stored by an old version.
+- [Root state compatibility] — what can go wrong when a new version of your
+  application reads aggregate or process root data stored by an old version.
 - [Architecture decision records] — the decisions behind the design of the API.
 
 ## Reference
@@ -35,11 +35,11 @@ application with basic banking features.
 
 [architecture decision records]: adr/README.md
 [concepts]: concepts.md
-[evolving aggregate and process roots]: evolving-roots.md
 [glossary]: glossary.md
 [handler type comparison]: handler-type-comparison.md
 [message kind comparison]: message-type-comparison.md
 [prose style]: style.md
+[root state compatibility]: root-state-compatibility.md
 
 <!-- references -->
 

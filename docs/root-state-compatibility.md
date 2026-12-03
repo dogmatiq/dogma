@@ -1,4 +1,4 @@
-# Evolving aggregate and process roots
+# Root state compatibility
 
 This document explains what can go wrong when you change the fields of an
 [aggregate root] or a [process root], or how their values are calculated, and
