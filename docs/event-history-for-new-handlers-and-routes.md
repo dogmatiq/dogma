@@ -9,21 +9,16 @@ handler receives, and why, in terms of [event streams], [offsets], and
 A new handler receives all of them. Most of this document is about the trickier
 case: adding a route to a handler that's already running.
 
-> [!TIP]
-> Text styled **in bold** introduces a word or phrase with a specific meaning in
-> the Dogma ecosystem. See the [glossary] for definitions.
-
 ## Streams, offsets, and checkpoints
 
-The [engine] appends each event that your application records to an **event
-stream** — an immutable, ordered sequence of events. An event's **offset** is
-its zero-based position within that stream. An application has many streams, and
-a handler may also consume events from streams that belong to other
-applications.
+The [engine] appends each event that your application records to an event
+stream — an immutable, ordered sequence of events. An event's offset is its
+zero-based position within that stream. An application has many streams, and a
+handler may also consume events from streams that belong to other applications.
 
 A handler consumes each stream in order. To know where to continue, it has a
-**checkpoint offset** for each stream: the offset of the next event it expects
-to consume. A projection stores its own checkpoint offsets, and the engine reads
+checkpoint offset for each stream: the offset of the next event it expects to
+consume. A projection stores its own checkpoint offsets, and the engine reads
 them using [`ProjectionMessageHandler.CheckpointOffset()`]. The engine keeps the
 checkpoint offsets of a process itself.
 
@@ -171,7 +166,6 @@ equivalent operation for processes.
 [checkpoint offsets]: glossary.md#checkpoint-offset
 [engine]: concepts.md#engines
 [event streams]: glossary.md#event-stream
-[glossary]: glossary.md
 [identity]: glossary.md#identity
 [offsets]: glossary.md#offset
 [process message handler]: glossary.md#process-message-handler
