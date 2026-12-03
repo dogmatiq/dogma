@@ -29,8 +29,8 @@ The format is based on [Keep a Changelog], and this project adheres to
 - `ProcessMessageHandler` and `ProjectionMessageHandler` now state explicitly
   that a newly deployed handler receives every historical event of the types
   that it routes, and link to new documentation that explains which historical
-  events a handler receives when you add it, or add a route to it. See
-  [event history for new handlers and routes].
+  events a handler receives when you add it, or add a route to an existing one.
+  See [event history for new handlers and routes].
 - **[ENGINE BC]** `WithEventObserver()` now documents that the engine calls
   event observers one at a time, and that every call returns before
   `ExecuteCommand()` returns. It also documents that observers see events from

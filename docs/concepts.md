@@ -135,10 +135,10 @@ Each handler type makes use of this event history in its own way:
   rather than rebuilding it from history.
 - An integration doesn't consume events.
 
-When you add a process or projection to your application, or add a route to
-one, it may receive some of the events that the application recorded earlier.
-See [Event history for new handlers and routes] for which ones, and why. For
-more detail on each handler type, consult the [API documentation].
+When you add a process or projection to your application, or add a route to an
+existing one, it may receive some of the events that the application recorded
+earlier. See [Event history for new handlers and routes] for which ones, and
+why. For more detail on each handler type, consult the [API documentation].
 
 ## Applications
 
@@ -194,7 +194,7 @@ explore the following resources:
 - [Message kind comparison] — a comparison of Dogma's three message kinds.
 - [Event history for new handlers and routes] — an explanation of which
   historical events a process or projection receives when you add it, add a
-  route to it, or reset it.
+  route to an existing one, or reset it.
 - [Glossary] — a central reference for Dogma's terminology.
 - [`dogmatiq/example`] — a minimal example application with basic banking
   features.

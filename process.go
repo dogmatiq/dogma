@@ -39,7 +39,7 @@ import (
 // for all of its routes, deploy it as a new handler with a new identity.
 //
 // See https://github.com/dogmatiq/dogma/blob/main/docs/event-history-for-new-handlers-and-routes.md
-// for what happens when you add a handler or route.
+// for what happens when you add a handler, or add a route to an existing one.
 //
 // The engine may call the handler's methods from multiple goroutines
 // concurrently.
