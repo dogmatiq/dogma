@@ -1,13 +1,23 @@
 # Event history for new handlers and routes
 
-When you deploy a [process message handler] or [projection message handler], or
-add an event route to an existing one, your application has usually recorded
-events already. This document explains which of those historical events the
-handler receives, and why, in terms of [event streams], [offsets], and
-[checkpoint offsets].
+Events are the primary source of truth in a Dogma application. Once recorded, an
+event stays in the application's history permanently. [Process message handlers]
+and [projection message handlers] consume these events, but they aren't always
+present from the start. As your application evolves, you add new handlers, and
+add routes to existing ones. By then, the application has usually recorded
+events that the handler hasn't seen.
 
-A new handler receives all of them. Most of this document is about the trickier
-case: adding a route to a handler that's already running.
+This document explains which of those historical events a handler receives, and
+why, in each of these cases:
+
+- You deploy a new process or projection.
+- You add an event route to an existing process or projection.
+- You reset a projection by calling [`ProjectionMessageHandler.Reset()`].
+
+In the first and last cases, the handler receives every historical event of the
+types that it routes. The second case is less predictable, and is the focus of
+most of this document. The explanation is in terms of [event streams],
+[offsets], and [checkpoint offsets].
 
 ## Streams, offsets, and checkpoints
 
@@ -168,8 +178,8 @@ equivalent operation for processes.
 [event streams]: glossary.md#event-stream
 [identity]: glossary.md#identity
 [offsets]: glossary.md#offset
-[process message handler]: glossary.md#process-message-handler
-[projection message handler]: glossary.md#projection-message-handler
+[process message handlers]: glossary.md#process-message-handler
+[projection message handlers]: glossary.md#projection-message-handler
 
 <!-- API references -->
 
