@@ -2,10 +2,10 @@
 
 Events are the primary source of truth in a Dogma application. Once recorded, an
 event stays in the application's history permanently. [Process message handlers]
-and [projection message handlers] consume these events, but they aren't always
-present from the start. As your application evolves, you add new handlers, and
-add routes to existing ones. By then, the application has usually recorded
-events that the handler hasn't seen.
+and [projection message handlers] consume these events. However, a handler isn't
+always part of the application from the start. As your application evolves, you
+add new handlers, and add routes to existing ones. By then, the application has
+usually recorded events that the handler hasn't seen.
 
 This document explains which of those historical events a handler receives, and
 why, in each of these cases:
