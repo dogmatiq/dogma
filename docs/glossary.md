@@ -183,14 +183,6 @@ handler.
 
 See [`dogma.HandlerScope`].
 
-### Historical event
-
-An [event] message that was recorded before a [message handler] started
-consuming events of its type, such as when the handler is first deployed or when
-it gains a new [message route].
-
-See [historical event delivery].
-
 ## I
 
 ### Identity

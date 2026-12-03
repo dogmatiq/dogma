@@ -2,9 +2,8 @@
 
 When you deploy a [process message handler] or [projection message handler], or
 add an event route to one, your application has usually recorded events already.
-This document explains which of those **historical events** the handler
-receives, and why, in terms of [event streams], [offsets], and [checkpoint
-offsets].
+This document explains which of those historical events the handler receives,
+and why, in terms of [event streams], [offsets], and [checkpoint offsets].
 
 A new handler receives all of them. Most of this document is about the trickier
 case: adding a route to a handler that's already running.
