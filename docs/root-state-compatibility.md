@@ -480,7 +480,7 @@ two ways to deal with this:
 [aggregate root]: glossary.md#aggregate-root
 [default value]: https://protobuf.dev/programming-guides/proto3/#default
 [deprecated]: https://protobuf.dev/programming-guides/proto3/#options
-[dogma delivers the complete history of events]: https://pkg.go.dev/github.com/dogmatiq/dogma#ProcessMessageHandler
+[dogma delivers the complete history of events]: historical-event-delivery.md#a-new-handler
 [`dogma.NoSnapshotBehavior`]: https://pkg.go.dev/github.com/dogmatiq/dogma#NoSnapshotBehavior
 [dogmatiq/dogma#226]: https://github.com/dogmatiq/dogma/issues/226
 [dogmatiq/dogma#234]: https://github.com/dogmatiq/dogma/issues/234
