@@ -125,8 +125,20 @@ We can derive different representations of the application's _state_ from these
 events at any time — a powerful capability that lets you evolve the structure of
 your data and introduce new views without touching your business logic.
 
-Consult the [API documentation] for details on how each handler type makes use
-of this event history.
+Each handler type makes use of this event history in its own way:
+
+- An aggregate rebuilds the state of an instance by applying the events that the
+  instance recorded earlier.
+- A projection builds its read-model from the events it consumes, and can
+  rebuild it from the complete history.
+- A process reacts to events as it consumes them, and keeps its own state
+  rather than rebuilding it from history.
+- An integration doesn't consume events.
+
+When you add a process or projection to your application, or add a route to an
+existing one, it may receive some of the events that the application recorded
+earlier. See [Event history for new handlers and routes] for which ones, and
+why. For more detail on each handler type, consult the [API documentation].
 
 ## Applications
 
@@ -180,6 +192,9 @@ explore the following resources:
 - [Handler type comparison] — a comparison of Dogma's four message handler
   types.
 - [Message kind comparison] — a comparison of Dogma's three message kinds.
+- [Event history for new handlers and routes] — an explanation of which
+  historical events a process or projection receives when you add it, add a
+  route to an existing one, or reset it.
 - [Glossary] — a central reference for Dogma's terminology.
 - [`dogmatiq/example`] — a minimal example application with basic banking
   features.
@@ -195,6 +210,7 @@ explore the following resources:
 <!-- other documentation  -->
 
 [dogma]: https://github.com/dogmatiq/dogma?tab=readme-ov-file#readme
+[event history for new handlers and routes]: event-history-for-new-handlers-and-routes.md
 [glossary]: glossary.md
 [handler type comparison]: handler-type-comparison.md
 [message kind comparison]: message-type-comparison.md

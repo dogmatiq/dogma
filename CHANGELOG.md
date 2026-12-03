@@ -26,6 +26,11 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 ### Changed
 
+- `ProcessMessageHandler` and `ProjectionMessageHandler` now state explicitly
+  that a newly deployed handler receives every historical event of the types
+  that it routes, and link to new documentation that explains which historical
+  events a handler receives when you add it, or add a route to an existing one.
+  See [event history for new handlers and routes].
 - **[ENGINE BC]** `WithEventObserver()` now documents that the engine calls
   event observers one at a time, and that every call returns before
   `ExecuteCommand()` returns. It also documents that observers see events from
@@ -675,6 +680,7 @@ No engines except [testkit] are able to provide a meaningful implementation of
 [ADR-39]: https://github.com/dogmatiq/dogma/blob/main/docs/adr/0039-application-defined-id-constraints.md
 [ADR-40]: https://github.com/dogmatiq/dogma/blob/main/docs/adr/0040-identity-names-start-with-a-letter.md
 [ADR-41]: https://github.com/dogmatiq/dogma/blob/main/docs/adr/0041-advance-projection-checkpoint-offset.md
+[event history for new handlers and routes]: https://github.com/dogmatiq/dogma/blob/main/docs/event-history-for-new-handlers-and-routes.md
 
 <!-- version template
 ## [0.0.1] - YYYY-MM-DD

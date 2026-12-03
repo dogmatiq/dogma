@@ -26,11 +26,20 @@ import (
 // customer's purchase, but shouldn't calculate the refund amount or interact
 // directly with the payment processor.
 //
+// When a process is first deployed with a given identity key, the engine
+// delivers every historical event of the types that it routes, from every
+// stream that it consumes, as well as new events. The process handles these
+// historical events like any other, so it may execute commands and schedule
+// deadlines in response to events that occurred before it existed.
+//
 // When a new event route is added to an existing process, the engine does not
 // guarantee delivery of historical events of the new type. Some, all, or none
-// of the historical events may be delivered, depending on the engine's
-// consumption tracking. To ensure a process sees the complete event history for
-// all of its routes, deploy it as a new handler with a new identity.
+// of the historical events may be delivered, depending on how far the engine
+// has consumed each stream. To ensure a process sees the complete event history
+// for all of its routes, deploy it as a new handler with a new identity.
+//
+// See https://github.com/dogmatiq/dogma/blob/main/docs/event-history-for-new-handlers-and-routes.md
+// for what happens when you add a handler, or add a route to an existing one.
 //
 // The engine may call the handler's methods from multiple goroutines
 // concurrently.

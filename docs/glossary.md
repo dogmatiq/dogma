@@ -81,8 +81,10 @@ See [`dogma.Application`].
 
 ### Checkpoint offset
 
-The [offset] of the next [event] message that a [projection message handler]
-expects to consume from a specific [event stream].
+The [offset] of the next [event] message that a [message handler] expects to
+consume from a specific [event stream]. A [projection message handler] stores
+its own checkpoint offsets. The [engine] keeps them for a
+[process message handler].
 
 ### Command
 

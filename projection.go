@@ -27,11 +27,19 @@ import (
 // adaptors for popular databases, like PostgreSQL and DynamoDB, that handle the
 // OCC details.
 //
+// When a projection is first deployed with a given identity key, the engine
+// delivers every historical event of the types that it routes, from every
+// stream that it consumes, as well as new events.
+//
 // When a new event route is added to an existing projection, the engine does
 // not guarantee delivery of historical events of the new type. Some, all, or
-// none of the historical events may be delivered, depending on the engine's
-// consumption tracking. Call [ProjectionMessageHandler].Reset to clear all
-// checkpoint offsets and rebuild the projection from a complete event history.
+// none of the historical events may be delivered, depending on the projection's
+// checkpoint offset for each stream. Call [ProjectionMessageHandler].Reset to
+// clear all checkpoint offsets and rebuild the projection from a complete event
+// history.
+//
+// See https://github.com/dogmatiq/dogma/blob/main/docs/event-history-for-new-handlers-and-routes.md
+// for what happens when you add a handler, or add a route to an existing one.
 //
 // The engine may call the handler's methods from multiple goroutines
 // concurrently.
@@ -88,6 +96,9 @@ type ProjectionMessageHandler interface {
 	// resume handling events from a specific stream.
 	//
 	// id is the RFC 9562 UUID that identifies the event stream.
+	//
+	// If the handler has no checkpoint offset for the stream, it returns 0, so
+	// that the engine delivers the stream's events from the beginning.
 	CheckpointOffset(ctx context.Context, id uuid.UUID) (uint64, error)
 
 	// AdvanceCheckpointOffset advances the handler's checkpoint offset for a
