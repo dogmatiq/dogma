@@ -52,4 +52,3 @@ the ADR documents.
 * [39. Constraints on application-defined IDs](0039-application-defined-id-constraints.md)
 * [40. Identity names start with a letter](0040-identity-names-start-with-a-letter.md)
 * [41. Advancing projection checkpoint offsets](0041-advance-projection-checkpoint-offset.md)
-* [42. New handlers receive historical events](0042-new-handlers-receive-historical-events.md)
