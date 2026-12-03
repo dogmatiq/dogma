@@ -1,6 +1,6 @@
-# Changing aggregate and process roots
+# Evolving aggregate and process roots
 
-This guide explains what can go wrong when you change the fields of an
+This document explains what can go wrong when you change the fields of an
 [aggregate root] or a [process root], or how their values are calculated, and
 how to make the change safely.
 
@@ -23,29 +23,29 @@ reads it back with newer code has them.
 The format of a root's bytes is determined solely by its `MarshalBinary()`
 method. You might write that method yourself, or generate it with [primo], which
 generates the method for Protocol Buffers messages. The engine doesn't
-understand or inspect the bytes in any way. This guide gives advice for roots
-that use JSON or [Protocol Buffers].
+understand or inspect the bytes in any way. This document gives advice for
+roots that use JSON or [Protocol Buffers].
 
 ## Contents
 
-- [1. How the engine stores a root]
-  - [1.1. Aggregates]
-  - [1.2. Processes]
-- [2. What can happen to old data]
-- [3. Changes that cause a misread]
-  - [3.1. Changes to what the state means]
-  - [3.2. Changes to the format]
-- [4. Changing an aggregate root]
-- [5. Changing a process root]
-  - [5.1. Make only changes that leave old state correct]
-  - [5.2. Convert old state]
-  - [5.3. Let existing instances finish with the old behavior]
-  - [5.4. Add a new process handler]
-- [6. Deploying the change]
+- [How the engine stores a root]
+  - [Aggregates]
+  - [Processes]
+- [What can happen to old data]
+- [Changes that cause a misread]
+  - [Changes to what the state means]
+  - [Changes to the format]
+- [Changing an aggregate root]
+- [Changing a process root]
+  - [Make only changes that leave old state correct]
+  - [Convert old state]
+  - [Let existing instances finish with the old behavior]
+  - [Add a new process handler]
+- [Deploying the change]
 
-## 1. How the engine stores a root
+## How the engine stores a root
 
-### 1.1. Aggregates
+### Aggregates
 
 Strictly speaking, the engine doesn't need to store an aggregate root at all. It
 can build the root from the historical events of the [aggregate instance]. It
@@ -63,7 +63,7 @@ If `UnmarshalBinary()` returns an error, a common approach is for the engine to
 ignore the snapshot and build the root from the instance's historical events
 instead. This is what [runkit] does.
 
-### 1.2. Processes
+### Processes
 
 A process doesn't record events, so the engine can't build a process root from
 historical events. Instead, the engine stores the root's state each time a
@@ -78,7 +78,7 @@ If `UnmarshalBinary()` returns an error, the engine can't load the instance, and
 leaves the stored state as it is. The instance can't handle any messages until
 you deploy a version that can read its state.
 
-## 2. What can happen to old data
+## What can happen to old data
 
 When the new version loads old data, `UnmarshalBinary()` has one of three
 outcomes.
@@ -89,7 +89,7 @@ outcomes.
 | **It returns an error.**                                                                                                                                | The engine ignores the snapshot and builds the root from the instance's historical events. Loading takes longer, but the root is correct.                         | The instance handles nothing until you deploy a version that can read its state. The stored state isn't harmed.                                         |
 | **It misreads the data.** It returns no error, but the root's values differ from those that the new version would have produced from the same messages. | The handler makes its decisions from wrong values, and can record the wrong events. Recorded events are permanent. The next snapshot is a copy of the wrong root. | The handler makes its decisions from wrong values. The next call to `Mutate()` replaces the stored state, which was the only copy, with the wrong root. |
 
-A misread is the worst outcome. The rest of this guide shows which changes cause
+A misread is the worst outcome. The rest of this document shows which changes cause
 a misread, and how to get one of the other two outcomes instead:
 
 - For an aggregate, make `UnmarshalBinary()` reject any snapshot from the old
@@ -97,7 +97,7 @@ a misread, and how to get one of the other two outcomes instead:
 - For a process, make `UnmarshalBinary()` read any old state correctly. See
   [changing a process root].
 
-## 3. Changes that cause a misread
+## Changes that cause a misread
 
 Every change that causes a misread is one of two kinds:
 
@@ -109,7 +109,7 @@ Every change that causes a misread is one of two kinds:
    `MarshalBinary()` method wrote. Whether a change is of this kind depends on
    the format.
 
-### 3.1. Changes to what the state means
+### Changes to what the state means
 
 Here are some examples of this kind of change:
 
@@ -157,7 +157,7 @@ snapshot of a cart with eight items. When the new version loads the snapshot,
 snapshot add to that zero. If the handler uses `TotalQuantity` to limit each
 cart to ten items, this cart can now grow to eighteen.
 
-### 3.2. Changes to the format
+### Changes to the format
 
 Most of these changes depend on the format, but two cause a misread with any
 format:
@@ -187,7 +187,7 @@ _Safe_ column shows whether the change avoids a misread:
 - ❌ — the new version can misread the data without an error.
 - ⚠️ — it depends on the types involved.
 
-#### 3.2.1. JSON
+#### JSON
 
 This table assumes that the root's `UnmarshalBinary()` method calls
 [`json.Unmarshal()`] to read the bytes into the root.
@@ -202,7 +202,7 @@ This table assumes that the root's `UnmarshalBinary()` method calls
 | Change a field's type to one that still accepts the stored value. For example, from `int` to `float64`. | ✅   | **Correct.**                                                                                                                                                                                        |
 | Change a field's type to one that doesn't accept the stored value. For example, from `int` to `string`. | ✅   | **Error.** The stored value can't be read as the new type.                                                                                                                                          |
 
-#### 3.2.2. Protocol Buffers
+#### Protocol Buffers
 
 This table assumes that the root's `UnmarshalBinary()` method calls
 [`proto.Unmarshal()`] to read the bytes into the root's message. The
@@ -228,7 +228,7 @@ This table assumes that the root's `UnmarshalBinary()` method calls
 [Updating a message type], in the Protocol Buffers documentation, describes each
 of these changes in more detail.
 
-## 4. Changing an aggregate root
+## Changing an aggregate root
 
 The engine can always build an aggregate root again, so the safe thing to do
 with any snapshot from the old version is to reject it. When `UnmarshalBinary()`
@@ -275,7 +275,7 @@ These proposals would remove the need for a workaround:
 - [dogmatiq/dogma#234] — the engine would store a version number with each
   root's data, and act on it.
 
-## 5. Changing a process root
+## Changing a process root
 
 You can recognize the state stored by the old version in the same ways as [an
 aggregate's snapshots], such as a version number, or a check for a field that
@@ -296,7 +296,7 @@ example, you could:
 
 The rest of this section describes each approach, and what to watch out for.
 
-### 5.1. Make only changes that leave old state correct
+### Make only changes that leave old state correct
 
 With this approach, you make only changes that the new version reads correctly
 without any extra code in `UnmarshalBinary()`. To do that, follow these rules:
@@ -308,7 +308,7 @@ without any extra code in `UnmarshalBinary()`. To do that, follow these rules:
 - Make only the changes to the format that the tables in [Changes to the format]
   mark ✅.
 
-### 5.2. Convert old state
+### Convert old state
 
 With this approach, the new version's `UnmarshalBinary()` method recognizes old
 state and converts it into the current form.
@@ -386,7 +386,7 @@ With Protocol Buffers, keep a field in the message definition while any
 conversion reads it, and mark the field as [deprecated]. When no conversion
 reads a field any more, remove the field and mark its number as [reserved].
 
-### 5.3. Let existing instances finish with the old behavior
+### Let existing instances finish with the old behavior
 
 With this approach, the handler keeps both behaviors. Instances that the old
 version started carry on with the old behavior until they end. Instances that
@@ -404,7 +404,7 @@ state makes the choice explicit. Some ways of moving existing fields into a
 
 When no existing instance still has old state, you can remove the old behavior.
 
-### 5.4. Add a new process handler
+### Add a new process handler
 
 With this approach, you give the new behavior to a new process handler with a
 different identity. [Dogma delivers the complete history of events] to a handler
@@ -436,14 +436,14 @@ on whether you keep the old handler:
 > practice, every handler of the commands that the new handler executes must
 > ignore any command whose effect has already happened.
 
-## 6. Deploying the change
+## Deploying the change
 
 During a rolling deployment, the old version and the new version of your
 application run at the same time, and load the same instances. For example,
 [runkit] can run several engines for one application against the same database.
 After a rollback, the old version loads data from the new version. In both
 cases, the old version can misread that data in the ways described in this
-guide.
+document.
 
 A check, such as a version number, only protects a version of your application
 that contains it. If the new version is the first to have the check, the old
@@ -458,35 +458,26 @@ two ways to deal with this:
 
 <!-- anchors -->
 
-[1. how the engine stores a root]: #1-how-the-engine-stores-a-root
-[1.1. aggregates]: #11-aggregates
-[1.2. processes]: #12-processes
-[2. what can happen to old data]: #2-what-can-happen-to-old-data
-[3. changes that cause a misread]: #3-changes-that-cause-a-misread
-[3.1. changes to what the state means]: #31-changes-to-what-the-state-means
-[3.2. changes to the format]: #32-changes-to-the-format
-[4. changing an aggregate root]: #4-changing-an-aggregate-root
-[5. changing a process root]: #5-changing-a-process-root
-[5.1. make only changes that leave old state correct]: #51-make-only-changes-that-leave-old-state-correct
-[5.2. convert old state]: #52-convert-old-state
-[5.3. let existing instances finish with the old behavior]: #53-let-existing-instances-finish-with-the-old-behavior
-[5.4. add a new process handler]: #54-add-a-new-process-handler
-[6. deploying the change]: #6-deploying-the-change
-[add a new process handler]: #54-add-a-new-process-handler
-[an aggregate's snapshots]: #4-changing-an-aggregate-root
-[changes to the format]: #32-changes-to-the-format
-[changing a process root]: #5-changing-a-process-root
-[changing an aggregate root]: #4-changing-an-aggregate-root
-[convert old state]: #52-convert-old-state
-[deploying the change]: #6-deploying-the-change
-[let existing instances finish with the old behavior]: #53-let-existing-instances-finish-with-the-old-behavior
-[make only changes that leave old state correct]: #51-make-only-changes-that-leave-old-state-correct
-[what can happen to old data]: #2-what-can-happen-to-old-data
+[add a new process handler]: #add-a-new-process-handler
+[aggregates]: #aggregates
+[an aggregate's snapshots]: #changing-an-aggregate-root
+[changes that cause a misread]: #changes-that-cause-a-misread
+[changes to the format]: #changes-to-the-format
+[changes to what the state means]: #changes-to-what-the-state-means
+[changing a process root]: #changing-a-process-root
+[changing an aggregate root]: #changing-an-aggregate-root
+[convert old state]: #convert-old-state
+[deploying the change]: #deploying-the-change
+[how the engine stores a root]: #how-the-engine-stores-a-root
+[let existing instances finish with the old behavior]: #let-existing-instances-finish-with-the-old-behavior
+[make only changes that leave old state correct]: #make-only-changes-that-leave-old-state-correct
+[processes]: #processes
+[what can happen to old data]: #what-can-happen-to-old-data
 
 <!-- references -->
 
-[aggregate instance]: ../glossary.md#aggregate-instance
-[aggregate root]: ../glossary.md#aggregate-root
+[aggregate instance]: glossary.md#aggregate-instance
+[aggregate root]: glossary.md#aggregate-root
 [default value]: https://protobuf.dev/programming-guides/proto3/#default
 [deprecated]: https://protobuf.dev/programming-guides/proto3/#options
 [dogma delivers the complete history of events]: https://pkg.go.dev/github.com/dogmatiq/dogma#ProcessMessageHandler
@@ -499,8 +490,8 @@ two ways to deal with this:
 [`json.Unmarshal()`]: https://pkg.go.dev/encoding/json#Unmarshal
 [`Mutate()`]: https://pkg.go.dev/github.com/dogmatiq/dogma#ProcessScope.Mutate
 [primo]: https://github.com/dogmatiq/primo
-[process instance]: ../glossary.md#process-instance
-[process root]: ../glossary.md#process-root
+[process instance]: glossary.md#process-instance
+[process root]: glossary.md#process-root
 [`proto.Unmarshal()`]: https://pkg.go.dev/google.golang.org/protobuf/proto#Unmarshal
 [protocol buffers]: https://protobuf.dev/
 [reserved]: https://protobuf.dev/programming-guides/proto3/#fieldreserved
