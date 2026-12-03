@@ -126,8 +126,9 @@ events at any time — a powerful capability that lets you evolve the structure 
 your data and introduce new views without touching your business logic.
 
 Consult the [API documentation] for details on how each handler type makes use
-of this event history, and [Historical events] for which of these events a
-handler receives when you add it to an application, or change its routes.
+of this event history, and [Historical event delivery] for which of these
+events a handler receives when you add it to an application, or change its
+routes.
 
 ## Applications
 
@@ -181,8 +182,8 @@ explore the following resources:
 - [Handler type comparison] — a comparison of Dogma's four message handler
   types.
 - [Message kind comparison] — a comparison of Dogma's three message kinds.
-- [Historical events] — which historical events a handler receives when you add
-  it, add a route to it, or reset it.
+- [Historical event delivery] — an explanation of which historical events a
+  handler receives when you add it, add a route to it, or reset it.
 - [Glossary] — a central reference for Dogma's terminology.
 - [`dogmatiq/example`] — a minimal example application with basic banking
   features.
@@ -200,7 +201,7 @@ explore the following resources:
 [dogma]: https://github.com/dogmatiq/dogma?tab=readme-ov-file#readme
 [glossary]: glossary.md
 [handler type comparison]: handler-type-comparison.md
-[historical events]: historical-events.md
+[historical event delivery]: historical-event-delivery.md
 [message kind comparison]: message-type-comparison.md
 
 <!-- go modules -->

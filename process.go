@@ -38,8 +38,8 @@ import (
 // has consumed each stream. To ensure a process sees the complete event history
 // for all of its routes, deploy it as a new handler with a new identity.
 //
-// See https://github.com/dogmatiq/dogma/blob/main/docs/historical-events.md for
-// an explanation of which historical events a handler receives.
+// See https://github.com/dogmatiq/dogma/blob/main/docs/historical-event-delivery.md
+// for an explanation of which historical events a handler receives.
 //
 // The engine may call the handler's methods from multiple goroutines
 // concurrently.

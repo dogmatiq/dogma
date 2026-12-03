@@ -1,4 +1,4 @@
-# Historical events
+# Historical event delivery
 
 When you deploy a [process message handler] or [projection message handler], or
 add an event route to one, your application has usually recorded events already.

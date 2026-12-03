@@ -86,7 +86,7 @@ consume from a specific [event stream]. A [projection message handler] stores
 its own checkpoint offsets. The [engine] keeps them for a
 [process message handler].
 
-See [Historical events].
+See [historical event delivery].
 
 ### Command
 
@@ -189,7 +189,7 @@ An [event] message that was recorded before a [message handler] started
 consuming events of its type, such as when the handler is first deployed or when
 it gains a new [message route].
 
-See [Historical events].
+See [historical event delivery].
 
 ## I
 
@@ -493,7 +493,7 @@ See [process].
 
 <!-- other documentation -->
 
-[historical events]: historical-events.md
+[historical event delivery]: historical-event-delivery.md
 
 <!-- ADRs -->
 
