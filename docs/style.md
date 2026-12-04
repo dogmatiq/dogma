@@ -10,6 +10,22 @@ Use lowercase names for all documentation files (e.g. `style.md`,
 `glossary.md`). Do not capitalize file names unless an external convention
 requires it (e.g. `LICENSE`, `Makefile`).
 
+## Document types
+
+Each document is exactly one of the four types in the [Diátaxis] framework:
+
+- A **tutorial** teaches a newcomer by walking them through a complete example.
+- A **how-to guide** gives the steps to complete one specific task.
+- An **explanation** builds understanding of a topic, including the trade-offs
+  between approaches.
+- A **reference** document states facts to consult, such as the glossary.
+
+Only call a document a "guide" if it's a how-to guide. If a document mixes
+types, split it, or move the material that doesn't fit into another document.
+
+Keep documents directly in `docs/`, and list each one under its type in the
+[documentation index].
+
 ## Line wrapping
 
 Reflow paragraph text so that each line fits as many words as possible
@@ -38,3 +54,8 @@ within 80 characters.
   Remove unused definitions.
 - Every reference link used in prose must have a matching definition. Do not
   leave broken references.
+
+<!-- references -->
+
+[diátaxis]: https://diataxis.fr/
+[documentation index]: README.md
