@@ -81,8 +81,10 @@ See [`dogma.Application`].
 
 ### Checkpoint offset
 
-The [offset] of the next [event] message that a [projection message handler]
-expects to consume from a specific [event stream].
+The [offset] of the next [event] message that a [message handler] expects to
+consume from a specific [event stream]. A [projection message handler] stores
+its own checkpoint offsets. The [engine] keeps them for a
+[process message handler].
 
 ### Command
 
@@ -193,6 +195,13 @@ the first attempt and on every retry of the same command, so that the [engine]
 doesn't execute the command more than once.
 
 See [`dogma.WithIdempotencyKey()`].
+
+### Idempotent
+
+Describes an operation that has the same effect whether it happens once or many
+times. For example, an [aggregate] might ignore a [command] that requests the
+state that it's already in, or the [engine] might recognize a repeated command
+by its [idempotency key].
 
 ### Instance
 
@@ -454,6 +463,7 @@ See [process].
 [event]: #event
 [handler route]: #handler-route
 [handler scope]: #handler-scope
+[idempotency key]: #idempotency-key
 [identity]: #identity
 [integration message handler]: #integration-message-handler
 [integration message handlers]: #integration-message-handler
