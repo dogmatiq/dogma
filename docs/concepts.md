@@ -42,11 +42,11 @@ Dogma defines three **kinds** of message:
 - A **deadline** message is a scheduled notification — it tells your application
   that a domain-relevant point in time has been reached.
 
-  <!-- vale Google.Passive = NO -->
+  <!-- vale Ghalactic.Passive = NO -->
 
   For example, _it's been 24 hours since the first item was added to Alex's cart_.
 
-  <!-- vale Google.Passive = YES -->
+  <!-- vale Ghalactic.Passive = YES -->
 
 Every distinct action — such as "add item to cart" or "complete purchase" —
 corresponds to a different **message type**, each represented by a Go type that
