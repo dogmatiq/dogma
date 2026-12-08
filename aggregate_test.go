@@ -27,21 +27,21 @@ func TestNoSnapshotBehavior(t *testing.T) {
 }
 
 func TestUntypedAggregateMessageHandler(t *testing.T) {
-	t.Run("it returns an adaptor that wraps the handler", func(t *testing.T) {
+	t.Run("it returns an adapter that wraps the handler", func(t *testing.T) {
 		h := &aggregateHandlerStub{}
-		adaptor := UntypedAggregateMessageHandler(h)
+		adapter := UntypedAggregateMessageHandler(h)
 
-		if got := UnwrapHandler(adaptor); got != h {
+		if got := UnwrapHandler(adapter); got != h {
 			t.Fatal("unexpected handler")
 		}
 	})
 
 	t.Run("it returns the handler unchanged if already untyped", func(t *testing.T) {
 		h := &aggregateHandlerStub{}
-		adaptor := UntypedAggregateMessageHandler(h)
-		again := UntypedAggregateMessageHandler(adaptor)
+		adapter := UntypedAggregateMessageHandler(h)
+		again := UntypedAggregateMessageHandler(adapter)
 
-		if again != adaptor {
+		if again != adapter {
 			t.Fatal("expected the same handler to be returned")
 		}
 	})
@@ -60,11 +60,11 @@ func TestUntypedAggregateMessageHandler(t *testing.T) {
 		routeID: "instance-001",
 	}
 	route := expectType[AggregateHandlerRoute](t, ViaAggregate(inner))
-	adaptor := route.Handler()
+	adapter := route.Handler()
 
 	t.Run("func Configure()", func(t *testing.T) {
 		t.Run("it delegates to the wrapped handler", func(t *testing.T) {
-			adaptor.Configure(nil)
+			adapter.Configure(nil)
 			if !inner.configured {
 				t.Fatal("expected Configure to be called on the wrapped handler")
 			}
@@ -73,14 +73,14 @@ func TestUntypedAggregateMessageHandler(t *testing.T) {
 
 	t.Run("func New()", func(t *testing.T) {
 		t.Run("it returns the root from the wrapped handler", func(t *testing.T) {
-			got := adaptor.New()
+			got := adapter.New()
 			expectType[*aggregateRootStub](t, got)
 		})
 	})
 
 	t.Run("func RouteCommandToInstance()", func(t *testing.T) {
 		t.Run("it delegates to the wrapped handler", func(t *testing.T) {
-			got := adaptor.RouteCommandToInstance(nil)
+			got := adapter.RouteCommandToInstance(nil)
 			if got != "instance-001" {
 				t.Fatalf("unexpected instance ID: got %q, want %q", got, "instance-001")
 			}
@@ -89,7 +89,7 @@ func TestUntypedAggregateMessageHandler(t *testing.T) {
 
 	t.Run("func HandleCommand()", func(t *testing.T) {
 		t.Run("it narrows the root type and delegates to the wrapped handler", func(t *testing.T) {
-			adaptor.HandleCommand(&aggregateRootStub{}, nil, nil)
+			adapter.HandleCommand(&aggregateRootStub{}, nil, nil)
 			if !inner.handleCalled {
 				t.Fatal("expected HandleCommand to be called on the wrapped handler")
 			}
@@ -101,7 +101,7 @@ func TestUntypedAggregateMessageHandler(t *testing.T) {
 					t.Fatal("expected a panic")
 				}
 			}()
-			adaptor.HandleCommand(nil, nil, nil)
+			adapter.HandleCommand(nil, nil, nil)
 		})
 	})
 }

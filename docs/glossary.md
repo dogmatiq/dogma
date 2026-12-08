@@ -284,7 +284,7 @@ The zero-based position of an [event] message within an [event stream].
 ### Process
 
 A [stateful] workflow within an [application] that coordinates business logic
-involving multiple [aggregate instances], [integrations] or time-sensitive
+involving multiple [aggregate instances], [integrations], or time-sensitive
 logic.
 
 > [!TIP]

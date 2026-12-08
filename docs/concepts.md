@@ -80,7 +80,7 @@ Dogma defines four types of handler:
 
 - A **projection message handler** builds a view of the application's state by
   observing event messages. This view, often called a **read-model**, is
-  typically stored in a database and optimised for querying or presentation.
+  typically stored in a database and optimized for querying or presentation.
   Projections don't produce messages of any kind.
 
 - An **integration message handler** perform actions outside the application,
@@ -158,7 +158,7 @@ We've discussed the _interfaces_ that you implement and use to build your
 [application]. To actually _run_ your application, you need an **engine**.
 
 Engines aren't part of the [`dogmatiq/dogma`] Go module, they're separate
-modules that implement the runtime behaviour described by Dogma's interfaces.
+modules that implement the runtime behavior described by Dogma's interfaces.
 You can choose an engine that suits your environment, or build your own.
 
 The ecosystem currently offers two official engines:

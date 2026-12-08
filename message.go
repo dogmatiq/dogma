@@ -18,8 +18,9 @@ type Message interface {
 	// non-technical stakeholders familiar with the application's domain. It's
 	// not intended for display to end users.
 	//
-	// A single line of 120 characters or fewer is recommended. The engine may
-	// truncate longer descriptions when it stores or displays them.
+	// The description should fit on a single line of 120 characters or fewer.
+	// The engine may truncate longer descriptions when it stores or displays
+	// them.
 	//
 	// Use lowercase sentences with no trailing punctuation. Omit sensitive
 	// information and overly specific details that don't alter the message's
@@ -31,8 +32,8 @@ type Message interface {
 	// Descriptions of [Event] messages should use past tense. For example:
 	// "added 10 widgets to Alex's shopping cart".
 	//
-	// Descriptions of [Deadline] messages should read as though the deadline
-	// has just been reached. For example: "Alex's cart is now inactive" or
+	// Descriptions of [Deadline] messages should read as though the deadline's
+	// scheduled time has arrived. For example: "Alex's cart is now inactive" or
 	// "24 hours elapsed since first item added to Alex's cart".
 	//
 	// Be wary of assuming a specific actor if the message doesn't explicitly
@@ -48,8 +49,9 @@ type Message interface {
 
 	// UnmarshalBinary populates the message from its binary representation.
 	//
-	// The implementation must clone the data if it is used after returning.
-	UnmarshalBinary([]byte) error
+	// The implementation must copy any part of data that it keeps after
+	// returning, because the engine may reuse that memory.
+	UnmarshalBinary(data []byte) error
 }
 
 // UnexpectedMessage is a panic value used by a message handler when it receives
@@ -84,9 +86,10 @@ type Command interface {
 
 	// Validate returns a non-nil error if the message isn't well-formed.
 	//
-	// A command is well-formed if all required information is present and
-	// correctly encoded such that it represents a valid action that the
-	// application can perform, if current state permits.
+	// A command is well-formed if it correctly encodes all the information it
+	// needs to represent an action that the application can perform.
+	// Well-formedness depends only on the command itself: the application's
+	// current state may still prevent the action.
 	//
 	// The [CommandValidationScope] argument exists for forward-compatibility;
 	// the interface is currently empty.
@@ -117,9 +120,9 @@ type Event interface {
 
 	// Validate returns a non-nil error if the message isn't well-formed.
 	//
-	// An event is well-formed if all required information is present and
-	// correctly encoded such that it accurately represents an action that can
-	// occur within the application.
+	// An event is well-formed if it correctly encodes all the information it
+	// needs to accurately represent an action that can occur within the
+	// application.
 	//
 	// Validation requirements may change over time. Use the
 	// [EventValidationScope] to access context that may affect the strictness
@@ -138,16 +141,16 @@ type EventValidationScope interface {
 }
 
 // A Deadline is a [Message] that notifies an [Application], specifically a
-// [ProcessMessageHandler], that a domain-relevant point in time has been
-// reached.
+// [ProcessMessageHandler], that a domain-relevant point in time has arrived.
 type Deadline interface {
 	Message
 
 	// Validate returns a non-nil error if the message isn't well-formed.
 	//
-	// A deadline is well-formed if all required information is present and
-	// correctly encoded such that it accurately represents an action that can
-	// occur within the process, if current state permits.
+	// A deadline is well-formed if it correctly encodes all the information it
+	// needs to accurately represent an action that can occur within the
+	// process. Well-formedness depends only on the deadline itself: the
+	// process's current state may still prevent the action.
 	//
 	// Validation requirements may change over time. Use the
 	// [DeadlineValidationScope] to access context that may affect the strictness
@@ -161,11 +164,10 @@ type Deadline interface {
 type DeadlineValidationScope interface {
 	MessageValidationScope
 
-	// ScheduledAt returns the time at which
-	// [ProcessScope].ScheduleDeadline was called.
+	// ScheduledAt returns the time at which the handler called
+	// [ProcessScope].ScheduleDeadline.
 	ScheduledAt() time.Time
 
-	// ScheduledFor returns the time at which the deadline message is to be
-	// delivered.
+	// ScheduledFor returns the time at which the deadline message is due.
 	ScheduledFor() time.Time
 }

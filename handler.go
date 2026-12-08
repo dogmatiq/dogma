@@ -24,15 +24,16 @@ type HandlerConfigurer interface {
 	// its behavior. Each handler within an application must have a unique name.
 	//
 	// k is a key that uniquely identifies the handler. The engine uses the key
-	// to associate handler state with the correct handler instance - it must
-	// not change. The value must be a canonical RFC 9562 UUID string, such as
+	// to associate handler state with the correct handler instance. If the key
+	// changes, the engine treats the handler as a new handler with no existing
+	// state. The value must be a canonical RFC 9562 UUID string, such as
 	// "3a6da031-aa6c-406a-8453-73762f71f917", and is case-insensitive.
 	Identity(n string, k string)
 
 	// Disable excludes the handler from the application's runtime without
 	// removing it from the application's configuration.
 	//
-	// Disabling a handler is appropriate when it cannot function in the current
+	// Disabling a handler is appropriate when it can't function in the current
 	// execution environment but should still be present for documentation,
 	// static analysis, and route discovery purposes.
 	//
@@ -81,22 +82,22 @@ type HandlerScope interface {
 	// stakeholders familiar with the application's domain. It's not intended
 	// for display to end users.
 	//
-	// A single line of 120 characters or fewer is recommended. The engine may
-	// truncate longer messages when it stores or displays them.
+	// The message should fit on a single line of 120 characters or fewer. The
+	// engine may truncate longer messages when it stores or displays them.
 	//
 	// Use lowercase sentences with no trailing punctuation and omit sensitive
 	// information.
 	//
 	// Use this method to explain conditions or decisions that aren't captured
 	// in a [Message]. For example, if a handler receives a command to cancel a
-	// shopping cart order after shipping, it might log “cannot cancel order
-	// #49412, it has already shipped”.
+	// shopping cart order after shipping, it might log "can't cancel order
+	// #49412, it has already shipped".
 	Log(format string, args ...any)
 }
 
 // UnwrapHandler returns the innermost handler wrapped by h.
 //
-// This follows the same convention as [errors.Unwrap]. A handler adaptor can
+// This follows the same convention as [errors.Unwrap]. A handler adapter can
 // support unwrapping by providing an UnwrapHandler() method that returns the
 // wrapped handler.
 //

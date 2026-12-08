@@ -3,21 +3,21 @@ package dogma
 import "errors"
 
 var (
-	// ErrNotSupported is the error returned when a feature is not supported
-	// by a particular implementation.
+	// ErrNotSupported indicates that an implementation doesn't support a
+	// feature.
 	//
-	// It may be returned by:
+	// The following methods may return it:
 	//  - [AggregateRoot].MarshalBinary
 	//  - [AggregateRoot].UnmarshalBinary
 	//  - [ProjectionMessageHandler].Reset
 	//  - [ProjectionMessageHandler].AdvanceCheckpointOffset
 	ErrNotSupported = errors.New("not supported")
 
-	// ErrEventObserverNotSatisfied is returned when [WithEventObserver] is used
-	// and the engine determines that no further relevant events can occur
-	// before any [EventObserver] returns satisfied == true.
+	// ErrEventObserverNotSatisfied indicates that the engine determined that no
+	// further relevant events can occur before any [EventObserver] passed to
+	// [WithEventObserver] returned satisfied == true.
 	//
-	// It may be returned by:
+	// The following methods may return it:
 	//  - [CommandExecutor].ExecuteCommand
 	ErrEventObserverNotSatisfied = errors.New("event observer not satisfied")
 )

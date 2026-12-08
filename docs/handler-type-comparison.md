@@ -3,7 +3,7 @@
 This document compares the four Dogma handler types, highlighting their roles in
 message flow, data access, and external interaction.
 
-If you're new to Dogma, start by familiarising yourself with the key [concepts].
+If you're new to Dogma, start by familiarizing yourself with the key [concepts].
 
 > [!TIP]
 > Consult the [glossary] for definitions of terms used in this document.
