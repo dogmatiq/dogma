@@ -11,17 +11,17 @@ Accepted
 ## Context
 
 In a production system, all implementations of `AggregateRoot`, `ProcessRoot`
-and `Message` must be serialisable to be useful. Even though aggregate roots can
-be reconstructed from historical events, it's still useful to persist a snapshot
-of the aggregate root as an optimization.
+and `Message` must be serializable to be useful. Even though an engine can
+reconstruct an aggregate root from historical events, it's still useful to
+persist a snapshot of the aggregate root as an optimization.
 
-Currently, this serialisation is handled by the `enginekit/marshaler` package.
-It supports multiple "codecs", such as Protocol Buffers, JSON and CBOR, and
-provides a HTTP-like system for falling back based on message media type.
+Currently, the `enginekit/marshaler` package handles this serialization. It
+supports multiple "codecs", such as Protocol Buffers, JSON, and CBOR, and
+provides an HTTP-like system for falling back based on message media type.
 
 While this system is entirely functional, it means that engine implementations
-(`enginekit`, in practice) must support any possible encoding an application
-may wish to use.
+(`enginekit`, in practice) must support any possible encoding an application may
+want to use.
 
 ## Decision
 
@@ -30,8 +30,9 @@ adhere to Go's standard [`encoding.BinaryMarshaler`] and
 [`encoding.BinaryUnmarshaler`] interfaces.
 
 Engines will use each message type's UUID, introduced in [ADR-27], as a
-persistence-safe identifier for the message type. A new zero-value message type
-can be constructed based on the UUID before calling `UnmarshalBinary()`.
+persistence-safe identifier for the message type. Using the UUID, an engine can
+construct a new zero-value message of the right type, then call its
+`UnmarshalBinary()` method.
 
 ## Consequences
 
@@ -43,8 +44,8 @@ may need to develop code generation utilities to help with this. The
 [`dogmatiq/primo`] module can generate the marshaling methods for Protocol
 Buffers messages.
 
-Engines no longer need to provide a marshaling mechanism. Accordingly,
-`enginekit/marshaler` package is no longer needed and may be removed.
+Engines no longer need to provide a marshaling mechanism. Accordingly, we can
+remove the `enginekit/marshaler` package.
 
 <!-- references -->
 

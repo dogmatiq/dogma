@@ -12,13 +12,12 @@ Accepted
 
 Calling `ExecuteCommand()` or `ScheduleTimeout()` after calling `End()` on the
 same `Process[Event|Timeout]Scope` instance causes the `End()` call to be
-"reverted" or "negated" - having no effect.
+"reverted" or "negated" — having no effect.
 
-In [ADR-24](0024-permanently-end-processes.md), the semantics of `End()` were
-changed such that it takes effect permanently, meaning that no future events
-will be routed to the ended instance (timeout messages already behaved this
-way). Given this change, it's misleading if `End()` can sometimes be
-"undone".
+[ADR-24] changed the semantics of `End()` so that it takes effect permanently.
+Engines no longer route any events to an ended instance, which matches how they
+already treated timeout messages. Given this change, it's misleading if `End()`
+can sometimes be "undone".
 
 ## Decision
 
@@ -29,9 +28,13 @@ instance.
 
 ## Consequences
 
-Calling `End()` is now always final. The scope on which end is called will not
-be able to perform any additional operations. Any future messages that are
-routed to the ended process instance will be ignored.
+Calling `End()` is now always final. After a handler calls `End()` on a scope,
+the scope can't perform any more operations. Engines ignore any later messages
+for the ended process instance.
 
 Engines will need to keep track of ended processes indefinitely, presenting an
 additional data management concern.
+
+<!-- references -->
+
+[ADR-24]: 0024-permanently-end-processes.md
