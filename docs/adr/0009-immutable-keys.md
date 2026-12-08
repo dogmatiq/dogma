@@ -26,12 +26,12 @@ implementation changes.
 We've decided to add an additional identifier to applications and handlers
 called the "key".
 
-The key's express purpose is for identifying associated data, and therefore has
-more stringent requirements on its immutability than the name.
+The key exists only so that engines can identify associated data. Therefore, it
+has more stringent requirements on its immutability than the name.
 
-We further recommend the use of an RFC 9562 UUID as the format of all keys.
-UUIDs can be generated at the time the application or handler is first
-implemented. Many IDEs support generation of UUIDs.
+We further recommend the use of an [RFC 9562] UUID as the format of all keys.
+Developers can generate a UUID when they first implement the application or
+handler. Many IDEs support generation of UUIDs.
 
 Applications and handlers retain their names as a human-readable identifier.
 

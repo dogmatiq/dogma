@@ -10,26 +10,25 @@ Accepted
 
 ## Context
 
-We need to decide how to represent aggregates and processes that do not have
-any state.
+We need to decide how to represent aggregates and processes that don't have any
+state.
 
 This may sound nonsensical at first, but there are legitimate implementations of
-both that do not require any state, or perhaps more correctly the only state is
+both that don't require any state, or perhaps more correctly the only state is
 whether or not they exist at all.
 
 This is perhaps more likely to occur in a CQRS/ES environment where the state
-associated with an aggregate is a "write-model". In this case, the only state
-that needs to be maintained is that which is required to make decisions about
-which events to produce.
+associated with an aggregate is a "write-model". In this case, an aggregate only
+needs the state that it uses to decide which events to produce.
 
 ## Decision
 
 We've opted to have Dogma provide empty "root" implementations out of the box,
-for both aggregates and processes. The implementations should be unexported
-structs made available by exposed global variables in the `dogma` package.
+for both aggregates and processes. We will implement them as unexported structs,
+which the `dogma` package exposes through exported global variables.
 
 Handler implementations can return these values from their `New()` methods to
-indicate that they do not keep state.
+indicate that they don't keep state.
 
 As these values are valid implementations of the `AggregateRoot` / `ProcessRoot`
 interfaces, engine implementations need not handle these implementations
@@ -42,5 +41,5 @@ observable way to indicate statelessness without requiring vastly different
 code paths.
 
 Stateless implementations still need to implement a `New()` method, which is
-perhaps overly verbose, but this could be mitigated by also providing embeddable
+perhaps overly verbose, but we could mitigate this by also providing embeddable
 structs with `New()` implementations that return the empty roots.

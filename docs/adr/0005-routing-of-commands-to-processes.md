@@ -8,19 +8,19 @@ Accepted
 
 ## Context
 
-We need to decide whether command messages can be routed directly to processes.
+We need to decide whether processes can handle command messages directly.
 
 ## Decision
 
-We have decided to disallow this behavior - processes may only handle events
-and timeout messages.
+We have decided to disallow this behavior — processes may only handle events and
+timeout messages.
 
 If we were to allow processes to accept commands directly it may be tempting to
 implement domain idempotency in the process instead of in an aggregate where
 such logic belongs.
 
-Furthermore, it's easier to allow commands to be routed to processes in a future
-version than it is to remove it once it's in use.
+Furthermore, it's easier to let processes handle commands in a future version
+than to remove that ability once it's in use.
 
 ## Consequences
 

@@ -11,8 +11,8 @@ Accepted
 We need to advertise a meaningful history of changes to the Dogma API
 specification for both application developers and engine developers.
 
-The types of changes that have been made should be explicitly identified, with
-special attention drawn to changes that are not backwards compatible.
+The history should identify each type of change explicitly, and draw special
+attention to changes that aren't backwards compatible.
 
 ### Proposals
 
@@ -22,18 +22,17 @@ special attention drawn to changes that are not backwards compatible.
 
 ## Decision
 
-A changelog will be maintained as per [Keep a Changelog]. Unreleased changes
-should be added to the changelog as they are made.
+We will maintain a changelog as per [Keep a Changelog], and add each unreleased
+change to it as we make it.
 
-Git tags will be named according to the rules of [semantic versioning].
-Additionally, tag names are to be prefixed with a `v` as required by [Go modules].
+We will name Git tags according to the rules of [semantic versioning], and
+prefix each tag name with a `v` as [Go modules] requires.
 
 ## Consequences
 
 Developers will have a single source of information about changes to the API.
 
-Compatibility between versions can be determined by examining the
-version number.
+The version number shows whether two versions are compatible.
 
 <!-- references -->
 

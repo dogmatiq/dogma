@@ -14,14 +14,13 @@ repository itself, or a separate `examples` repository.
 ## Decision
 
 We've decided to move the examples to a separate repository, so that we can
-provide fully functional examples that depend on modules/packages that we would
-not want to have as dependants of `dogma` itself, such as `mysql`, etc.
+provide fully functional examples that depend on modules/packages that we
+wouldn't want `dogma` itself to depend on, such as `mysql`.
 
 ## Consequences
 
 As always, introducing more repositories increases the overhead of dependency
-management for Dogmatiq maintainers. However, keeping any code that is not
-directly related to interoperability outside of `dogma` removes the possibility
-of having to release a new major semantic version due to a
-backwards-incompatible change that only affected the ancillary code and not the
-Dogma API itself.
+management for Dogmatiq maintainers. However, keeping code that isn't directly
+related to interoperability outside of `dogma` means that a
+backwards-incompatible change to that code never forces a new major version of
+`dogma`.

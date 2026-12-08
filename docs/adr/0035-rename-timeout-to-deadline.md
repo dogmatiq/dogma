@@ -7,7 +7,7 @@ Date: 2026-05-04
 Proposed
 
 > [!NOTE]
-> This decision has not yet been accepted and is subject to change.
+> This decision is still a proposal, and it may change.
 
 ## Context
 

@@ -8,26 +8,26 @@ Accepted
 
 ## Context
 
-We need a documented process for proposing, discussing, and ultimate accepting
+We need a documented process for proposing, discussing, and ultimately accepting
 or rejecting ADRs via pull requests.
 
 ## Decision
 
-We have decided to adopt a process that favours rapid changes, at least while
-the project is in its infancy. To this end, we will allow ADRs in the `proposed`
-status to be merged to `main` via PRs. The PRs may contain related code changes.
+We have decided to adopt a process that favors rapid changes, at least while the
+project is in its infancy. To this end, we will accept PRs that merge ADRs in
+the `proposed` status to `main`. The PRs may contain related code changes.
 
-Whenever a `proposed` ADR is merged to `main`, a GitHub issue is created to
-capture discussion about the ADR. Such issues are given the `adr` label.
+Whenever we merge a `proposed` ADR to `main`, we create a GitHub issue to
+capture discussion about it, and give the issue the `adr` label.
 
-Any `proposed` ADRs remaining on `main` must be resolved either by approving
-the ADR, or by rejecting it and reverting any associated code changes.
+We must resolve each `proposed` ADR on `main`, either by approving it, or by
+rejecting it and reverting any associated code changes.
 
 ## Consequences
 
-This approach allows project maintainers to proceed with changes quickly,
-documenting their decisions, and giving us a standard way to discuss those
-decisions.
+This approach lets project maintainers proceed with changes without waiting for
+each ADR's acceptance, while still documenting their decisions and giving us a
+standard way to discuss them.
 
-This comes at the cost of being potentially "expensive" at release time. We
-feel this is an compromise prior to the first major release.
+This comes at the cost of being potentially "expensive" at release time. We feel
+this is an acceptable compromise before the first major release.
