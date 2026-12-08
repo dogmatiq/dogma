@@ -6,7 +6,7 @@ Date: 2025-06-15
 
 Accepted
 
-- Amends [19. Automatic Process Creation](0019-automatic-process-creation.md)
+- Amends [19. Automatic process creation](0019-automatic-process-creation.md)
 
 ## Context
 

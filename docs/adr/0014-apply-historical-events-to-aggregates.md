@@ -8,10 +8,9 @@ Accepted
 
 ## Context
 
-Event sourcing engines need to call `AggregateRoot.ApplyEvent()` with
-"historical" event types. That is, event types that have already been recorded
-against the instance but are no longer configured for production by that
-aggregate.
+Event sourcing engines need to call `AggregateRoot.ApplyEvent()` with events
+that the handler recorded against the instance in the past, but whose types it
+no longer configures for production. We call such event types "historical".
 
 The current specification language prohibits this, as per the `ApplyEvent()`
 documentation:
@@ -23,7 +22,7 @@ documentation:
 
 <!-- vale on -->
 
-Additionally, without adding some new features to `AggregateConfigurer` it is
+Additionally, without adding some new features to `AggregateConfigurer`, it's
 impossible to declare an event as historical, meaning that there is no way to
 discover historical event types from the configuration.
 
@@ -37,8 +36,8 @@ for production.
 
 Existing event sourcing engine implementations are no longer violating the spec.
 
-As this is a documentation change only it does not provide engines with any
+As this is a documentation change only, it doesn't provide engines with any
 information they need to determine if an event type is historical. This should
 be a non-issue as the engine itself will have its own mechanism for loading
-historical events. We may expand the capability of `AggregateConfigurer` in
-the future to allow declaration of historical event types.
+historical events. We may expand the capability of `AggregateConfigurer` in the
+future to allow declaration of historical event types.

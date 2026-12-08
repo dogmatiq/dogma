@@ -6,8 +6,8 @@ Date: 2018-12-10
 
 Accepted
 
-- Amended by [16. Automatic Aggregate Creation](0016-automatic-aggregate-creation.md)
-- Amended by [17. Recreation of Aggregate Instances After Destruction](0017-recreate-aggregate-after-destruction.md)
+- Amended by [16. Automatic aggregate creation](0016-automatic-aggregate-creation.md)
+- Amended by [17. Recreation of aggregate instances after destruction](0017-recreate-aggregate-after-destruction.md)
 
 ## Context
 

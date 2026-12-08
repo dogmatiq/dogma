@@ -6,7 +6,7 @@ Date: 2026-12-01
 
 Accepted
 
-- Amends [20. Constraints on Identifier Values][ADR-20]
+- Amends [20. Constraints on identifier values][ADR-20]
 
 ## Context
 

@@ -6,7 +6,7 @@ Date: 2026-12-01
 
 Accepted
 
-- References [20. Constraints on Identifier Values][ADR-20]
+- References [20. Constraints on identifier values][ADR-20]
 
 ## Context
 

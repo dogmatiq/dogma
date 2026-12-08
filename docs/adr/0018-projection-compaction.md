@@ -8,69 +8,67 @@ Accepted
 
 ## Context
 
-Many projections produce data that is only required for a limited period of
-time.
+Many projections produce data that's only useful for a limited period of time.
 
-An application developer needs to consider how long projection data will be
-retained and ideally implement measures to remove any unnecessary data.
+An application developer needs to consider how long to keep projection data, and
+ideally implement measures to remove any unnecessary data.
 
-Often such data can be removed when some future event occurs. However, in some
-cases there is no future event that appropriately indicates the data is no
-longer required.
+Often the projection can remove such data when some future event occurs.
+However, in some cases there is no future event that appropriately indicates
+that the projection no longer needs the data.
 
-We have encountered a genuine example of this when implementing an SQL
-projection that inserts a row whenever a user performs a specific action. The
-data is queried to enforce a "cool down" that prevents the user from
-repeating that action again within a specific time frame.
+We found a real example of this in an SQL projection. The projection inserts a
+row each time a user performs a specific action. The application reads these
+rows to enforce a "cool down", which stops the user from repeating that action
+within a set time.
 
-The insert is triggered by the occurrence of an event, but the data becomes
-unnecessary whenever the "cool down" time has elapsed.
+An event triggers the insert, but the data becomes unnecessary whenever the
+"cool down" time has elapsed.
 
-In this particular use case the "cool down" was not part of the business logic,
-but rather an API level restriction. Hence, processes/timeout messages were not
-the appropriate solution.
+In this case, the "cool down" wasn't part of the business logic. It was a limit
+that the API imposed, so processes and timeout messages weren't the right
+solution.
 
 ## Decision
 
 We have decided to add a `Compact()` method to `ProjectionMessageHandler`.
 
 The implementation of `Compact()` can modify the projection's data by whatever
-means is appropriate such that unnecessary data is removed but the projection
-still serves its purpose.
+means is appropriate, removing unnecessary data while the projection still
+serves its purpose.
 
 ## Consequences
 
 ### Engine complexity
 
-This change does introduce further complexity to engine implementations. It is,
-of course, entirely possible to perform this kind of compaction outside the
-engine. To keep this complexity to a minimum we have avoided building in any
-facility for the projection handler to schedule compaction at specific times.
+This change makes engines more complex to implement, though applications could
+already compact their data outside the engine. To keep that complexity low, we
+haven't given the projection handler any way to schedule compaction at specific
+times.
 
 ### Backwards compatibility
 
 Every existing projection implementation now requires an additional method, even
-if no compaction is required. The `NoCompactBehavior` struct can be embedded
-within a `ProjectionMessageHandler` implementation to provide a no-op
+if it doesn't need compaction. Developers can embed the `NoCompactBehavior`
+struct within a `ProjectionMessageHandler` implementation to provide a no-op
 implementation of `Compact()`.
 
-### First class compaction
+### First-class compaction
 
 Making compaction a first-class feature of the projection interface encourages
 application developers to think about the lifetime of the projection's data and
-how it might be cleaned up. This is something that might easily be ignored.
+how to clean it up, which they might otherwise overlook.
 
-### Testing
+### Compaction in tests
 
-`dogmatiq/testkit` can be updated to perform compaction when events are routed
-to projections, ensuring that the compaction code is actually invoked during
-testing and that it does not interfere with the regular operation of the
-projection.
+We can update `dogmatiq/testkit` to perform compaction whenever it routes an
+event to a projection, ensuring that tests actually run the compaction code, and
+that it doesn't interfere with the regular operation of the projection.
 
 ### Optimal scheduling of compaction
 
 Many aspects of an engine's behavior are engine-specific. By giving the engine
-control over when compaction occurs engine implementers may be able to make
+control over when compaction occurs, we allow engine implementers to make
 informed decisions about when it's appropriate to perform compaction.
 
 For example, an engine may perform compaction only when there is a period of low

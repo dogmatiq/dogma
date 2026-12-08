@@ -6,41 +6,42 @@ Date: 2020-11-05
 
 Accepted
 
-- Amends [3. Aggregate Lifetime Control](0003-aggregate-lifetime-control.md)
+- Amends [3. Aggregate lifetime control](0003-aggregate-lifetime-control.md)
 
 ## Context
 
 After implementing multiple real business domains we have found that it can be
 difficult to use `AggregateCommandScope.Destroy()` effectively.
 
-Ideally, `Destroy()` could be called after recording any event that effectively
-"resets" the aggregate's state, from the perspective of the business logic.
+Ideally, a handler could call `Destroy()` after recording any event that
+effectively "resets" the aggregate's state, from the perspective of the business
+logic.
 
-In practice, logic that results in a call to `Destroy()` may be followed by some
+In practice, logic that results in a call to `Destroy()` may come before some
 conditional logic that records a new event. In existing implementations this
-results in a panic from the engine, though as of ADR-16, which removed
-`Create()` this is no longer documented as required engine behavior.
+results in a panic from the engine, though the documentation hasn't required
+this behavior since ADR-16, which removed `Create()`.
 
 ## Decision
 
-Remove the requirement that any call to `Destroy()` be preceded by a call to
-`RecordEvent()` within the same scope.
+Remove the requirement that a handler call `RecordEvent()` before any call to
+`Destroy()` within the same scope.
 
-Calling `RecordEvent()` *after* `Destroy()` event should "negate" the call to
-`Destroy()`, as though it were never called.
+Calling `RecordEvent()` *after* `Destroy()` should "negate" the call to
+`Destroy()`, as though the handler never made it.
 
 ## Consequences
 
-The complex interplay between `RecordEvent()` and `Destroy()` is removed,
-allowing each to be understood and used in isolation.
+The complex rules about the order of calls to `RecordEvent()` and `Destroy()` no
+longer exist, so developers can understand and use each method in isolation.
 
 Changes to existing engine implementations should be minimal, as they already
-handle destruction by setting an in-memory flag that is checked after
-`HandleCommand()` is invoked. Likely they can be changed to simply unset that
-flag in `RecordEvent()`.
+handle destruction by setting an in-memory flag that they check after
+`HandleCommand()` returns. Most likely, the only change they need is to unset
+that flag in `RecordEvent()`.
 
-One subtle behavior results from these changes, which is that
-after calling `Destroy()` the `AggregateRoot` returned by
-`AggregateCommandScope.Root()` is not "reset", as no mechanism exists to do
-so. This potentially differs to how the root will appear when the next command
-is received, when it will be equal to `AggregateMessageHandler.New()`.
+These changes result in one subtle behavior: after the handler calls
+`Destroy()`, the `AggregateRoot` returned by `AggregateCommandScope.Root()`
+isn't "reset", as no mechanism exists to do so. This potentially differs from
+how the root will appear when the next command arrives, when it will be equal to
+`AggregateMessageHandler.New()`.

@@ -6,7 +6,7 @@ Date: 2026-11-13
 
 Accepted
 
-- References [20. Constraints on Identifier Values][ADR-20]
+- References [20. Constraints on identifier values][ADR-20]
 - References [27. Message type registry][ADR-27]
 - Referenced by [37. Expose message IDs][ADR-37]
 
