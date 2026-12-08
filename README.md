@@ -26,7 +26,7 @@ persistence.
 ## Features
 
 - **[Event sourcing]** — Dogma records every state change as an immutable event.
-  This enables comprehensive auditing and allows you to build or rebuild
+  This enables comprehensive auditing and lets you build or rebuild
   read-optimized views from the event history at any time.
 
 - **Grounded in [Domain-Driven Design]** — Dogma adopts core concepts from DDD
@@ -35,8 +35,7 @@ persistence.
 
 - **High-level testing** — Dogma's [testkit] module encourages behavior-driven
   testing by helping you make assertions about message flow rather than
-  application state. It integrates seamlessly with Go's standard [testing]
-  package.
+  application state. It works with Go's standard [testing] package.
 
 - **Native introspection** — Dogma's static analysis tools visualize message
   flow and application structure, enabling discovery of domain events across
@@ -75,7 +74,7 @@ and the execution of application logic.
   in-memory engine that allows inspection of application behavior without
   persisting state.
 
-## Why _Dogma_?
+## About the name
 
 The name is a tongue-in-cheek nod to the project's strong opinions about how
 best to structure message-driven applications. It's not about rigid
@@ -83,16 +82,15 @@ rule-following, but about embracing consistent patterns that enable rich tooling
 and clarity in complex systems — without sacrificing flexibility where it
 matters.
 
-## Getting started
+## Get started
 
-If you're new to Dogma, we recommend starting with the [concepts] document to
-gain a solid understanding of the core ideas and terminology used throughout the
-ecosystem.
+If you're new to Dogma, start with the [concepts] document to gain a solid
+understanding of the core ideas and terminology used throughout the ecosystem.
 
 You can also explore the [example] application for a practical, working
 implementation that demonstrates key concepts in action.
 
-For reference material, please see the [API documentation] and [glossary].
+For reference material, see the [API documentation] and [glossary].
 
 <!-- references -->
 

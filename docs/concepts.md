@@ -7,20 +7,20 @@ This document is a primer on Dogma's core concepts — it introduces the
 terminology, mental models, and architecture patterns you need to understand
 before building an application.
 
-We recommend reading this document from start to finish, as each section builds
-on the last. For reference material, see the [API documentation].
+Read this document from start to finish, because each section builds on the
+last. For reference material, see the [API documentation].
 
 > [!TIP]
 > Text styled **in bold** introduces a word or phrase with a specific meaning in
 > the Dogma ecosystem.
 
-## What _is_ a "message-driven" application?
+## Message-driven applications
 
 Dogma uses **messages** to describe both what should happen and what has already
 occurred. Your **application** reacts to messages one at a time — a message
 comes in, the application performs some action, and new messages come out. Each
-step is self-contained and straightforward to understand. This is what we mean
-by a message-driven application.
+step is self-contained and straightforward to understand. This is what makes an
+application message-driven.
 
 ## Messages
 
@@ -40,7 +40,7 @@ Dogma defines three **kinds** of message:
   For example, _added 10 widgets to Alex's shopping cart_.
 
 - A **deadline** message is a scheduled notification — it tells your application
-  that a domain-relevant point in time has been reached.
+  that a domain-relevant point in time has arrived.
 
   <!-- vale Ghalactic.Passive = NO -->
 
@@ -79,11 +79,11 @@ Dogma defines four types of handler:
   forward. Like aggregates, each process can have many instances.
 
 - A **projection message handler** builds a view of the application's state by
-  observing event messages. This view, often called a **read-model**, is
-  typically stored in a database and optimized for querying or presentation.
-  Projections don't produce messages of any kind.
+  observing event messages. The handler typically stores this view in a
+  database, in a form optimized for querying or presentation. A common name for
+  this view is a **read-model**. Projections don't produce messages of any kind.
 
-- An **integration message handler** perform actions outside the application,
+- An **integration message handler** performs actions outside the application,
   such as sending emails or processing payments using a third-party API. Like
   aggregates, integrations handle command messages and record event messages to
   describe what occurred. From Dogma's perspective, integrations are stateless.
@@ -121,7 +121,7 @@ Dogma treats event [messages] as the primary source of truth. When your
 application performs an action, it records an event that becomes part of its
 permanent history — the foundation of an approach known as [event sourcing].
 
-We can derive different representations of the application's _state_ from these
+You can derive different representations of the application's _state_ from these
 events at any time — a powerful capability that lets you evolve the structure of
 your data and introduce new views without touching your business logic.
 
@@ -130,7 +130,7 @@ of this event history.
 
 ## Applications
 
-We've made frequent mention of your **application**, but what exactly is an
+This document often mentions your **application**, but what exactly is an
 application in Dogma?
 
 In practice, your application likely includes a user interface, APIs,
@@ -154,8 +154,9 @@ In code, each application corresponds to a Go type that implements the
 
 ## Engines
 
-We've discussed the _interfaces_ that you implement and use to build your
-[application]. To actually _run_ your application, you need an **engine**.
+The earlier sections describe the _interfaces_ that you implement and use to
+build your [application]. To actually _run_ your application, you need an
+**engine**.
 
 Engines aren't part of the [`dogmatiq/dogma`] Go module, they're separate
 modules that implement the runtime behavior described by Dogma's interfaces.
@@ -171,7 +172,7 @@ The ecosystem currently offers two official engines:
   includes an in-memory engine that executes and inspects application behavior
   without persisting state.
 
-## What's next?
+## Next steps
 
 Now that you have a high-level understanding of Dogma's concepts, you can
 explore the following resources:
