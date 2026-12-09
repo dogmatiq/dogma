@@ -37,8 +37,8 @@ specially, though they can opt to do so by treating them as "sentinel" values.
 ## Consequences
 
 By including these implementations we ensure that there is a standard,
-observable way to indicate statelessness without requiring vastly different
-code paths.
+observable way to indicate statelessness without requiring vastly different code
+paths.
 
 Stateless implementations still need to implement a `New()` method, which is
 perhaps overly verbose, but we could mitigate this by also providing embeddable

@@ -56,13 +56,12 @@ The complete set of symbol renames is:
 | `RegisterTimeout()`         | `RegisterDeadline()`         |
 | `RegisterTimeoutOption`     | `RegisterDeadlineOption`     |
 
-We considered `SetDeadline` instead of `ScheduleDeadline` for the
-`ProcessScope` method. `SetDeadline` is more idiomatic English and matches
-Go's `net.Conn.SetDeadline`. However, Go's `SetDeadline` overwrites the
-previous value, whereas Dogma's method adds a new pending message — each call
-produces an independent delivery. `ScheduleDeadline` preserves the existing
-verb, reinforces the message-delivery semantics, and keeps the rename
-mechanical.
+We considered `SetDeadline` instead of `ScheduleDeadline` for the `ProcessScope`
+method. `SetDeadline` is more idiomatic English and matches Go's
+`net.Conn.SetDeadline`. However, Go's `SetDeadline` overwrites the previous
+value, whereas Dogma's method adds a new pending message — each call produces an
+independent delivery. `ScheduleDeadline` preserves the existing verb, reinforces
+the message-delivery semantics, and keeps the rename mechanical.
 
 ### Documentation conventions
 

@@ -31,8 +31,8 @@ engine an unambiguous signal that the aggregate instance's state has changed.
 
 ## Decision
 
-We will add a `Mutate()` method to `ProcessScope`. It accepts a single
-callback that receives the root to mutate:
+We will add a `Mutate()` method to `ProcessScope`. It accepts a single callback
+that receives the root to mutate:
 
 ```go
 Mutate(fn func(mut R))

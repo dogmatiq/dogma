@@ -14,10 +14,10 @@ A projection's checkpoint offset records how far through a stream it has got.
 The offset only moves when the projection handles an event.
 
 If the most recent events in a stream are ones the projection doesn't handle,
-the engine reads past them, but the projection's offset stays where it was.
-Next time the engine starts reading that stream, such as after a restart, it
-reads the same events again. If a projection handles no events from a stream at
-all, the engine reads the whole stream every time.
+the engine reads past them, but the projection's offset stays where it was. Next
+time the engine starts reading that stream, such as after a restart, it reads
+the same events again. If a projection handles no events from a stream at all,
+the engine reads the whole stream every time.
 
 This wastes work, but doesn't produce wrong results.
 

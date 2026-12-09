@@ -17,8 +17,8 @@ documentation:
 
 <!-- vale off -->
 
-> It MUST NOT be called with a message of any type that has not been
-> configured for production by a prior call to Configure().
+> It MUST NOT be called with a message of any type that has not been configured
+> for production by a prior call to Configure().
 
 <!-- vale on -->
 

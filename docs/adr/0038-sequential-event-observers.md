@@ -62,8 +62,8 @@ little from this freedom.
 
 ## Consequences
 
-Callers can write observers that share plain variables, and read those
-variables once `ExecuteCommand()` returns, without a mutex or atomic operations.
+Callers can write observers that share plain variables, and read those variables
+once `ExecuteCommand()` returns, without a mutex or atomic operations.
 
 Observers see events in the same order as a projection that handles the same
 events, because the ordering guarantee matches what handlers get from [ADR-23].

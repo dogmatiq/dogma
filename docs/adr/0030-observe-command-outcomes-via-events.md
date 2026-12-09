@@ -68,8 +68,8 @@ we sought to avoid.
 
 ## Consequences
 
-Applications gain a standard way to build synchronous boundaries on top of
-Dogma without introducing request-response messaging into the API.
+Applications gain a standard way to build synchronous boundaries on top of Dogma
+without introducing request-response messaging into the API.
 
 The command execution API remains unified. Callers choose whether to treat
 `ExecuteCommand()` as fire-and-forget or as a bounded wait by passing

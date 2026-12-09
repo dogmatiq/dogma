@@ -44,9 +44,9 @@ generic resources and versions.
   both resource identifiers and versions as opaque byte slices.
 - We can build richer tooling that can "reset" a projection and rebuild it from
   the start of the event streams.
-- This decision is difficult to roll back. We _could_ leave the interface as
-  is, and it will continue to work with event-sourced engines, but experience
-  shows that it's been a source of confusion that we're probably better off
+- This decision is difficult to roll back. We _could_ leave the interface as is,
+  and it will continue to work with event-sourced engines, but experience shows
+  that it's been a source of confusion that we're probably better off
   eliminating.
 
 <!-- references -->

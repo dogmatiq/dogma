@@ -37,9 +37,9 @@ We will add a type parameter `R` to the following interfaces, constrained by
 Engine implementations are unaware of the application's concrete root types, so
 they need a way to represent handlers without that information. Rather than
 introducing separate "untyped" interfaces, we will use the same generic types
-with the constraint interface as the type parameter. For example, an
-application defines `AggregateMessageHandler[ShoppingCart]`, but the engine
-represents the same handler as `AggregateMessageHandler[AggregateRoot]`.
+with the constraint interface as the type parameter. For example, an application
+defines `AggregateMessageHandler[ShoppingCart]`, but the engine represents the
+same handler as `AggregateMessageHandler[AggregateRoot]`.
 
 ### Dismissed alternatives
 

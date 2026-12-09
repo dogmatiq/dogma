@@ -19,7 +19,8 @@ improve consistency between the aggregate and process APIs.
 - Remove `ProcessEventScope.Begin()`.
 - Remove `Process[Event|Timeout]Scope.HasBegun()`.
 - Remove `Process[Event|Timeout]Scope.Root()`.
-- Pass the process root directly to `ProcessMessageHandler.Handle[Event|Timeout]()`.
+- Pass the process root directly to
+  `ProcessMessageHandler.Handle[Event|Timeout]()`.
 - Allow handlers to call `Process[Event|Timeout]Scope.End()` at any time.
 - Allow handlers to call `Process[Event|Timeout]Scope.ExecuteCommand()` and
   `ScheduleTimeout()` at any time. Doing so should "negate" any prior call to

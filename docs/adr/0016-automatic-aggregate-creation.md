@@ -71,8 +71,8 @@ time the handler records an event.
 
 ## Consequences
 
-This should simplify implementations of both `AggregateMessageHandler`
-by application developers and `AggregateCommandScope` by engine developers.
+This should simplify implementations of both `AggregateMessageHandler` by
+application developers and `AggregateCommandScope` by engine developers.
 
 Handler implementations should become more directly based purely on domain
 logic. Note that along with the removal of `StatelessAggregateRoot`, some

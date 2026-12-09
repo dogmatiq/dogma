@@ -45,7 +45,8 @@ Chapter 8 of [Implementing Domain Driven Design], in the "Modeling Events"
 section, supports including the "occurred time" as a fundamental property of the
 event.
 
-**We have decided to include a `RecordedAt()` method on `ProcessEventScope` and `ProjectionEventScope`.**
+**We have decided to include a `RecordedAt()` method on `ProcessEventScope` and
+`ProjectionEventScope`.**
 
 In actuality, we had already added a `Time()` method to `ProjectionEventScope`
 without any supporting ADR. We will rename this method.
@@ -59,7 +60,8 @@ By definition, the use of a timeout message indicates that there is time-based
 logic. It seems like an unnecessary imposition to require the application
 developer to include the scheduled time in the message.
 
-**We have decided to include a `ScheduledFor()` method on `ProcessTimeoutScope`.**
+**We have decided to include a `ScheduledFor()` method on
+`ProcessTimeoutScope`.**
 
 ## Consequences
 

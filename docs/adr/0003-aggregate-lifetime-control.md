@@ -28,8 +28,8 @@ We've opted to name the methods used to create and destroy aggregate instances
 `AggregateScope.Create()` and `Destroy()`, respectively. We have since renamed
 `AggregateScope` to `AggregateCommandScope`.
 
-`Create()` is a self-explanatory name. This is an idempotent operation.
-The method returns `true` if the call actually resulted in the creation of the
+`Create()` is a self-explanatory name. This is an idempotent operation. The
+method returns `true` if the call actually resulted in the creation of the
 instance, or `false` if the instance already exists.
 
 We chose `Destroy()` in preference to words such as "delete", as depending on
@@ -45,8 +45,8 @@ We also decided to require that the handler records an event message in the same
 scope as any successful call to `Create()` or `Destroy()`. This ensures that a
 domain event always represents each creation and deletion.
 
-We decided against having `Create()` or `Destroy()` take an event as a
-parameter for two reasons:
+We decided against having `Create()` or `Destroy()` take an event as a parameter
+for two reasons:
 
 1. Taking an event means deciding whether `Create()` records it in all cases, or
    only if the instance doesn't already exist. Neither is appropriate in all
@@ -57,9 +57,9 @@ parameter for two reasons:
 
 ## Consequences
 
-The approach taken tends towards reducing the chance of BC breaks by giving
-each method a single responsibility and placing the onus on the domain
-implementer to combine their use correctly.
+The approach taken tends towards reducing the chance of BC breaks by giving each
+method a single responsibility and placing the onus on the domain implementer to
+combine their use correctly.
 
 That said, `Create()` and `Destroy()` both require the handler to record an
 event, but don't enforce it, which may confuse domain implementers.
