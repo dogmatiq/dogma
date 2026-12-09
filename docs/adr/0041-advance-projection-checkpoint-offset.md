@@ -24,32 +24,33 @@ This wastes work, but doesn't produce wrong results.
 ## Decision
 
 We will add an `AdvanceCheckpointOffset()` method to `ProjectionMessageHandler`.
-The engine calls it to tell the projection that it has read past events the
-projection doesn't handle, so that the projection can record that progress.
+The engine calls it after reading past events that the projection doesn't
+handle, so that the projection can record that progress.
 
 Advancing the offset follows the same OCC rules as handling an event. The
-projection only records the new offset if it agrees with the engine about where
-it's up to. Otherwise, it records nothing and tells the engine where it's
-actually up to.
+projection only records the new offset if its checkpoint offset matches the one
+that the engine expects. Otherwise, it records nothing and returns its actual
+checkpoint offset to the engine.
 
 The offset only moves forward.
 
-The engine also tells the projection when the last skipped event occurred, so
-the projection can track how up to date it is even while it isn't handling
+The engine also passes the time at which the last skipped event occurred, so the
+projection can track how current its data is, even while it isn't handling
 events.
 
-A projection may choose not to support this. The engine then stops asking it to
-advance its offset, and reads the skipped events again as it does today.
+A projection may choose not to support this. The engine then stops calling
+`AdvanceCheckpointOffset()` for that projection, and reads the skipped events
+again as it does today.
 
 ### Dismissed alternatives
 
 We considered letting a projection opt out by silently ignoring the request, as
 `NoCompactBehavior` does for compaction. That doesn't work, because the
-projection would have to report either a conflict that didn't happen or progress
+projection then has to return either a conflict that didn't happen or progress
 that it didn't record.
 
 We considered letting the engine move the offset backwards. Doing so without
-also undoing the projection's data would apply events twice. `Reset()` already
+also undoing the projection's data applies events twice. `Reset()` already
 covers moving backwards, by clearing the data at the same time.
 
 ## Consequences
@@ -58,7 +59,7 @@ Engines no longer need to read the same events again each time they start
 reading a stream. Engines aren't required to use the new method.
 
 Every projection needs to implement the new method or explicitly opt out.
-[projectionkit]'s adaptors can support it using the same storage they use to
+[projectionkit]'s adapters can support it using the same storage they use to
 track offsets today.
 
 [enginekit] and [testkit] need to support the new method.

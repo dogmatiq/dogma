@@ -19,14 +19,14 @@ Currently, the handler mutates the root directly. `HandleEvent()` and
 `HandleTimeout()` both receive the `ProcessRoot` and may update it freely by
 calling methods on it or assigning to its fields.
 
-This means the engine cannot determine whether a given invocation actually
+This means the engine can't determine whether a given invocation actually
 changed the root without resorting to a potentially expensive deep equality
 check against some snapshot of the previous state. The engine must marshal and
 persist the root after every successful invocation — even those that only
 executed commands, scheduled timeouts, or inspected state without making any
 changes.
 
-Aggregates do not have this problem; every call to `RecordEvent()` gives the
+Aggregates don't have this problem; every call to `RecordEvent()` gives the
 engine an unambiguous signal that the aggregate instance's state has changed.
 
 ## Decision
@@ -43,24 +43,24 @@ read-only from the handler's perspective. Handlers may no longer mutate `r`
 directly; instead, they must call `Mutate()` with a callback that performs the
 mutation against the `mut` parameter.
 
-The engine may elide the call to `fn` in some circumstances — for example, when
-the root is a `StatelessProcessRoot` and persistence is known to be a
-no-op. Because `fn` is not guaranteed to execute, it must not perform any
+The engine may skip the call to `fn` in some circumstances — for example, when
+the root is a `StatelessProcessRoot` and the engine knows that persisting it
+does nothing. Because the engine might not call `fn`, `fn` must not perform any
 side-effects beyond mutating `mut`. In particular:
 
 - It must not call any methods on `s`, the `ProcessScope`.
 - It must not use `r`, even for read-only purposes.
 
-Since the call to `fn` may be elided, all conditional logic — deciding whether
-and how to mutate — should be evaluated before calling `Mutate()`. The callback
-should express an unconditional change; however, it is acceptable for the net
-effect of `fn` to be a no-op — for example, setting a field to the value it
-already holds.
+Since the engine may skip the call to `fn`, the handler should evaluate all
+conditional logic — deciding whether and how to mutate — before calling
+`Mutate()`. The callback should express an unconditional change; however, it's
+acceptable for the net effect of `fn` to be a no-op — for example, setting a
+field to the value it already holds.
 
 The engine must ensure that `r` reflects the post-mutation state after `fn`
 returns, so that the handler can continue to read from it.
 
-`Mutate()` may be called more than once within a single `HandleEvent()` or
+A handler may call `Mutate()` more than once within a single `HandleEvent()` or
 `HandleTimeout()` invocation. Each call is an independent mutation window.
 
 Calling `Mutate()` after `End()` panics, mirroring the behavior of
@@ -69,30 +69,31 @@ Calling `Mutate()` after `End()` panics, mirroring the behavior of
 ### Dismissed alternatives
 
 We considered a zero-argument `s.Mutate()` — a dirty flag the handler sets after
-mutating `r` directly, as it does now. This would allow the engine to skip
-persisting the root when the flag is not set, but the mutation and the signal
+mutating `r` directly, as it does now. This lets the engine skip persisting the
+root when the handler doesn't set the flag, but the mutation and the signal
 remain decoupled, which invites mistakes.
 
 ## Consequences
 
-The engine gains a reliable signal for avoiding unnecessary persistence: if
-`Mutate()` was not called, the root does not need to be persisted for that
-invocation, though commands and timeout messages produced in the same scope are
-still dispatched. The engine also gains a natural observation point around each
-mutation — it can capture the root's state before and after the callback — which
-enables structured telemetry such as state-transition traces and audit logs.
+The engine gains a reliable signal for avoiding unnecessary persistence: if the
+handler didn't call `Mutate()`, the engine doesn't need to persist the root for
+that invocation. The engine still dispatches any commands and timeout messages
+that the handler produced in the same scope. The engine also gains a natural
+observation point around each mutation — it can capture the root's state before
+and after the callback — which enables structured telemetry such as
+state-transition traces and audit logs.
 
 This is a breaking change to `ProcessScope`. Engine implementations must add
-`Mutate()` to their scope implementations, and application code must be updated
-to call `Mutate()` instead of mutating `r` directly.
+`Mutate()` to their scope implementations, and application developers must
+update their code to call `Mutate()` instead of mutating `r` directly.
 
 Existing handler code that mutates the root directly continues to compile, but
 violates the updated contract. `testkit` may detect such violations by comparing
 the root's serialized state before and after each invocation.
 
-The relationship between `r` and `mut` is unspecified — they may be clones or
-refer to the same memory. Because `r` is off-limits while `fn` is executing, the
-engine may safely pass `r` to `fn`.
+This ADR doesn't specify the relationship between `r` and `mut` — they may be
+clones or refer to the same memory. Because `r` is off-limits while `fn` is
+executing, the engine may safely pass `r` to `fn`.
 
 For mutations inside `fn` to be visible outside it, `R` must be a pointer type.
 This was already an implicit requirement — `UnmarshalBinary()` must mutate its

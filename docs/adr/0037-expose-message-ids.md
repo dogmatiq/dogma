@@ -63,17 +63,17 @@ decision, recorded in [ADR-36].
 We considered recommending that projections build a key from
 `ProjectionEventScope.StreamID()` and `ProjectionEventScope.Offset()`, and send
 it with the information so that the other system can discard the second copy. No
-two events have the same stream ID and offset, so this would need no change to
-the API or to engines. We dismissed it because the pair reflects how the engine
-organizes events into streams, rather than identifying the event itself, and
-because it only works for projections. Commands aren't in event streams, so an
-integration has no such pair.
+two events have the same stream ID and offset, so this approach needs no change
+to the API or to engines. We dismissed it because the pair reflects how the
+engine organizes events into streams, rather than identifying the event itself,
+and because it only works for projections. Commands aren't in event streams, so
+an integration has no such pair.
 
 ## Consequences
 
 Integrations and projections can use a message's ID as a deduplication key, or
 as part of one, when they send information about that message to another system.
-A deduplication key is a value that is the same each time the handler sends
+A deduplication key is a value that's the same each time the handler sends
 information about the same message, and different for different messages. The
 other system uses it to discard the second copy, so sending the same information
 twice is [idempotent], meaning that it has the same effect as sending it once.

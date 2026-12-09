@@ -12,7 +12,7 @@ Accepted
 
 The `ProjectionMessageHandler` interface uses a "resource versioning system" to
 track which events a projection has applied. The `HandleEvent()` method accepts
-a resource identifier, current version and a next version, and must only apply
+a resource identifier, a current version, and a next version. It must only apply
 the event if the current version matches the version stored in the projection's
 "OCC store" for that resource.
 

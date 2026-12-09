@@ -12,8 +12,8 @@ Accepted
 
 After implementing multiple real engines and business domains, we have found
 that the rules about the order in which a handler can call
-`AggregateCommandScope.Create()`, `Root()`, `RecordEvent()` and `Destroy()` tend
-to lead to overly cumbersome implementations.
+`AggregateCommandScope.Create()`, `Root()`, `RecordEvent()`, and `Destroy()`
+tend to lead to overly cumbersome implementations.
 
 ### Effect on handler implementations
 

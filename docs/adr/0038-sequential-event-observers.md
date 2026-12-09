@@ -12,22 +12,24 @@ Accepted
 ## Context
 
 [ADR-30] added `WithEventObserver()`, which makes
-`CommandExecutor.ExecuteCommand()` block until an event observer is satisfied.
-An event observer is a function that the caller passes to `ExecuteCommand()`,
-and that the engine calls with each relevant event recorded as a result of the
-command. A caller may pass several observers to the same call.
+`CommandExecutor.ExecuteCommand()` block until an event observer returns
+`satisfied == true`. An event observer is a function that the caller passes to
+`ExecuteCommand()`, and that the engine calls with each relevant event recorded
+as a result of the command. A caller may pass several observers to the same
+call.
 
-The API documentation doesn't say whether the engine may call observers
+The API documentation doesn't specify whether the engine may call observers
 concurrently. This matters because observers often write to variables that the
 caller reads once `ExecuteCommand()` returns. If observers can run concurrently,
-or still be running when `ExecuteCommand()` returns, the caller needs a mutex
-or atomic operations to read those variables safely.
+or still be running when `ExecuteCommand()` returns, the caller needs a mutex or
+atomic operations to read those variables safely.
 
-The documentation also doesn't say in what order observers see events.
-[ADR-23] sets the order guarantees for handlers, and the projection and process
-handler documentation describes them: events from a single aggregate instance
-arrive in the order they were recorded, and events from different handlers or
-aggregate instances arrive in no particular order.
+The documentation also doesn't specify the order in which the engine passes
+events to observers. [ADR-23] sets the order guarantees for handlers, and the
+projection and process handler documentation describes them. Events from a
+single aggregate instance arrive in the order that the handler recorded them.
+Events from different handlers or aggregate instances arrive in no particular
+order.
 
 [runkit] and [testkit] both call observers one at a time today.
 
@@ -40,9 +42,9 @@ We will require engines to call event observers sequentially. Within a single
   the same observer.
 - Every call to an observer returns before `ExecuteCommand()` returns, and the
   engine doesn't call any observer after `ExecuteCommand()` returns.
-- The engine passes events from a single aggregate instance to observers in
-  the order they were recorded. It doesn't guarantee the relative order of
-  events from different handlers or aggregate instances.
+- The engine passes events from a single aggregate instance to observers in the
+  order that the handler recorded them. It doesn't guarantee the relative order
+  of events from different handlers or aggregate instances.
 
 We won't guarantee anything more about order, such as the order in which the
 engine calls several observers for the same event.
@@ -52,11 +54,11 @@ We will document these guarantees on `WithEventObserver()`.
 ### Dismissed alternatives
 
 We considered allowing the engine to call observers concurrently. This gives
-engines more freedom, but every caller whose observers share state would need to
-synchronize it. Even if we required every call to return before
-`ExecuteCommand()` returns, observers that share state would still need their
-own locking while they run. Neither [runkit] nor [testkit] calls observers
-concurrently, so engines gain little from this freedom.
+engines more freedom, but every caller whose observers share state then needs to
+synchronize it. Even if every call must return before `ExecuteCommand()`
+returns, observers that share state still need their own locking while they run.
+Neither [runkit] nor [testkit] calls observers concurrently, so engines gain
+little from this freedom.
 
 ## Consequences
 

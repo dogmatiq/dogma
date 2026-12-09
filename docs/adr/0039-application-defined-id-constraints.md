@@ -31,10 +31,10 @@ We will keep recommending [RFC 9562] UUIDs for instance IDs.
 
 ### Dismissed alternatives
 
-We considered requiring UUIDs, as [ADR-20] does for identity keys. That would
-make storage trivial, but these IDs often come from domain data, such as a
-customer number, and forcing applications to map them to UUIDs adds work without
-much benefit.
+We considered requiring UUIDs, as [ADR-20] does for identity keys. That makes
+storage trivial, but these IDs often come from domain data, such as a customer
+number, and forcing applications to map them to UUIDs adds work without much
+benefit.
 
 We also considered the 255-byte limit that [ADR-20] sets for identity names. It
 fits more storage schemes, but it's too tight for composite or encoded domain

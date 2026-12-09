@@ -12,28 +12,28 @@ Proposed
 ## Context
 
 Dogma uses the term "timeout" for messages that notify a process handler that a
-specific point in time has been reached. The term was adopted from [NServiceBus]
-early in the project's history because no better alternative came to mind at the
+specific point in time has arrived. We adopted the term from [NServiceBus] early
+in the project's history, because no better alternative came to mind at the
 time.
 
 In practice, the term has three problems:
 
 1. In Go, "deadline" is the established term for a specific wall-clock time at
    which something should happen. The `context` package and `net.Conn` both use
-   "deadline" for this purpose, while "timeout" refers to a duration after
-   which an operation is abandoned. Dogma's "timeout" messages behave like Go
-   deadlines — they are scheduled for a specific `time.Time`, not after a
-   `time.Duration`.
+   "deadline" for this purpose, while "timeout" refers to a duration after which
+   the caller abandons an operation. Dogma's "timeout" messages behave like Go
+   deadlines — a handler schedules each one for a specific `time.Time`, not
+   after a `time.Duration`.
 
 2. "Timeout" carries connotations of failure or abandonment — an operation that
    ran too long. While some Dogma uses fit this mold (for example, canceling an
-   unpaid order), many do not. A process that schedules a reminder for 30 days
+   unpaid order), many don't. A process that schedules a reminder for 30 days
    before a contract renewal isn't "timing out" — it's reaching a deadline.
 
 3. When discussing process behavior with domain experts, "deadline" maps more
    naturally to business language. "When does this invoice become overdue? The
    deadline for payment is January seventh" is a conversation that works. "The
-   timeout for payment is January seventh" is not.
+   timeout for payment is January seventh" isn't.
 
 ## Decision
 
@@ -66,11 +66,11 @@ mechanical.
 
 ### Documentation conventions
 
-In addition to the symbol renames, we will adopt these conventions for how
-"deadline" is used in prose:
+In addition to the symbol renames, we will adopt these conventions for using
+"deadline" in prose:
 
 - Deadlines are "reached", not "occurred" or "elapsed".
-- Deadlines are scheduled "for" a time, not "to occur at" a time.
+- Schedule a deadline "for" a time, not "to occur at" a time.
 - Use "deadline" alone when the verb applies to the concept itself: schedule a
   deadline, reach a deadline, cancel a deadline.
 - Use "deadline message" when the verb applies to the message artifact: deliver
@@ -78,8 +78,8 @@ In addition to the symbol renames, we will adopt these conventions for how
 
 ### Historical records
 
-Existing ADRs and CHANGELOG entries are left unchanged. They are point-in-time
-records that used the vocabulary of their era.
+We won't apply the rename to existing ADRs or CHANGELOG entries. They're
+point-in-time records that used the vocabulary of their era.
 
 ## Consequences
 

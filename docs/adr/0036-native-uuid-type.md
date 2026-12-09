@@ -14,8 +14,8 @@ Accepted
 
 Dogma uses [RFC 9562] UUIDs as identifiers. [ADR-20] requires the key that
 identifies each application and handler to be a UUID, and [ADR-27] gives each
-message type a UUID. Each event stream that a projection consumes is also
-identified by a UUID.
+message type a UUID. Each event stream that a projection consumes also has a
+UUID that identifies it.
 
 The API represents all of these UUIDs as a `string` in the canonical form, such
 as "65f9620a-65c1-434e-8292-60cd7938c4de". A `string` can hold any text, so its
@@ -27,11 +27,11 @@ engine to pass the stream ID in lowercase.
 
 Go 1.27 adds the [`uuid`] package to the standard library. Its [`uuid.UUID`]
 type holds the 16 bytes of a UUID, so every value of that type is a UUID, and
-two values that represent the same UUID are equal when compared with `==`.
+two values that represent the same UUID compare equal with `==`.
 
 Applications usually write the UUIDs that identify applications, handlers, and
 message types as string literals. They pass them to `Identity()` in each
-`Configure()` method, and to `RegisterCommand()`, `RegisterEvent()` and
+`Configure()` method, and to `RegisterCommand()`, `RegisterEvent()`, and
 `RegisterDeadline()`.
 
 ## Decision
@@ -49,13 +49,13 @@ We will keep `string` for each UUID that the application writes in its source
 code:
 
 - the key passed to `Identity()` in a `Configure()` method
-- the message type ID passed to `RegisterCommand()`, `RegisterEvent()` and
+- the message type ID passed to `RegisterCommand()`, `RegisterEvent()`, and
   `RegisterDeadline()`
 
-If these UUIDs were `uuid.UUID` values, the application would have to wrap each
-one in a call to [`uuid.MustParse()`]. That would add noise to every
-`Configure()` method and every registration, without catching any mistake that
-Dogma or the engine doesn't already catch at startup.
+Making these UUIDs `uuid.UUID` values means wrapping each one in a call to
+[`uuid.MustParse()`]. That adds noise to every `Configure()` method and every
+registration, and it catches no mistake that Dogma or the engine doesn't already
+catch at startup.
 
 The registration functions won't accept the other forms that [`uuid.Parse()`]
 accepts, such as a UUID with a `urn:uuid:` prefix.
@@ -69,7 +69,7 @@ IDs to lowercase.
 Applications and engines that use Dogma must use Go 1.27 or later.
 
 Every projection handler and every engine must change to match the new
-signatures of `StreamID()` and `CheckpointOffset()`, including the adaptors in
+signatures of `StreamID()` and `CheckpointOffset()`, including the adapters in
 [projectionkit]. Engines and tools that call `RegisteredMessageType.ID()` or
 `RegisteredMessageTypeByID()`, such as the marshaler in [enginekit], must also
 change.

@@ -10,13 +10,13 @@ Accepted
 
 ## Context
 
-In a production system, all implementations of `AggregateRoot`, `ProcessRoot`
+In a production system, all implementations of `AggregateRoot`, `ProcessRoot`,
 and `Message` must be serializable to be useful. Even though an engine can
 reconstruct an aggregate root from historical events, it's still useful to
 persist a snapshot of the aggregate root as an optimization.
 
 Currently, the `enginekit/marshaler` package handles this serialization. It
-supports multiple "codecs", such as Protocol Buffers, JSON, and CBOR, and
+supports multiple "codecs", such as Protocol Buffers, JSON, and CBOR. It also
 provides an HTTP-like system for falling back based on message media type.
 
 While this system is entirely functional, it means that engine implementations
@@ -25,7 +25,7 @@ want to use.
 
 ## Decision
 
-We will change the `Message`, `AggregateRoot` and `ProcessRoot` interfaces to
+We will change the `Message`, `AggregateRoot`, and `ProcessRoot` interfaces to
 adhere to Go's standard [`encoding.BinaryMarshaler`] and
 [`encoding.BinaryUnmarshaler`] interfaces.
 
