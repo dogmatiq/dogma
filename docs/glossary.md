@@ -40,7 +40,8 @@ example, a shopping cart and the items within it.
 > refer to data aggregation or summarization.
 
 > [!TIP]
-> "Aggregate" is often used informally to mean [aggregate message handler].
+> Informally, the term "aggregate" often refers to an
+> [aggregate message handler].
 
 ### Aggregate command scope
 
@@ -117,7 +118,7 @@ for more information.
 ### Deadline
 
 A [message] that notifies a [process] that a domain-relevant point in time has
-been reached.
+arrived.
 
 See [`dogma.Deadline`].
 
@@ -284,11 +285,11 @@ The zero-based position of an [event] message within an [event stream].
 ### Process
 
 A [stateful] workflow within an [application] that coordinates business logic
-involving multiple [aggregate instances], [integrations] or time-sensitive
+involving multiple [aggregate instances], [integrations], or time-sensitive
 logic.
 
 > [!TIP]
-> "Process" is often used informally to mean [process message handler].
+> Informally, the term "process" often refers to a [process message handler].
 
 ### Process event scope
 
@@ -300,7 +301,7 @@ See [`dogma.ProcessEventScope`].
 
 ### Process instance
 
-A unique occurrence of a [process] within an [application], encapsulating the
+A unique occurrence of a [process] within an [application]. It encapsulates the
 [state] of a specific execution of a workflow.
 
 ### Process message handler
@@ -334,8 +335,9 @@ A read-optimized view of a subset of the application's [state] constructed by
 observing [event] messages, typically persisted to a database.
 
 > [!TIP]
-> "Projection" is often used informally to mean [projection message handler],
-> while the resulting view is commonly called a "read-model."
+> Informally, the term "projection" often refers to a
+> [projection message handler], and "read-model" refers to the view that it
+> builds.
 
 ### Projection compact scope
 
@@ -398,8 +400,8 @@ managed by the [engine]. It consists of the [event] messages produced by
 [aggregate message handlers] and the data stored within [process instances].
 
 > [!IMPORTANT]
-> Although "state" is often used informally to mean any application data, here
-> it refers strictly to data managed by the [engine]. Data stored in a [projection]
+> Informally, the term "state" often refers to any application data, but here it
+> refers strictly to data managed by the [engine]. Data stored in a [projection]
 > or an external system accessed by an [integration message handler] isn't
 > considered state.
 

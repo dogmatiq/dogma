@@ -12,8 +12,8 @@ Accepted
 ## Context
 
 Dogma is natively asynchronous. `CommandExecutor.ExecuteCommand()` returns when
-the engine has taken ownership of a command. It does not block until the command
-is handled.
+the engine has taken ownership of a command. It doesn't wait for a handler to
+handle the command.
 
 That model is correct for Dogma's event-driven architecture, but applications
 often need to expose synchronous APIs at their boundaries, which means observing
@@ -37,22 +37,22 @@ func WithEventObserver[T Event](EventObserver[T]) ExecuteCommandOption { /* ... 
 type EventObserver[T Event] func(ctx context.Context, event T) (satisfied bool, err error)
 ```
 
-The type parameter `T` constrains which events are observed. The engine calls
-the observer once for each event of type `T` produced while handling the
-submitted command. The event does not have to be recorded directly by the
-handler that executes the command; it may be recorded after a chain of further
-commands and processes have run.
+The type parameter `T` determines which events the engine passes to the
+observer. The engine calls the observer once for each event of type `T` that
+results from the submitted command. The handler that handles the command doesn't
+have to record the event itself; another handler may record it after a chain of
+further commands and processes.
 
-Multiple `WithEventObserver` options may be passed, each with its own type
+Callers may pass multiple `WithEventObserver` options, each with its own type
 parameter and observer function.
 
 Without `WithEventObserver`, `ExecuteCommand()` retains its existing
 fire-and-forget behavior. With it, `ExecuteCommand()` blocks until one of the
 following occurs:
 
-- Any observer reports completion by returning `satisfied == true`.
+- Any observer returns `satisfied == true`.
 - Any observer returns a non-nil error.
-- The caller's context is canceled or reaches its deadline.
+- The caller's context ends, through cancellation or by reaching its deadline.
 - The engine determines that no further relevant events can occur.
 
 ### Dismissed alternatives
@@ -68,12 +68,12 @@ we sought to avoid.
 
 ## Consequences
 
-Applications gain a standard way to build synchronous boundaries on top of
-Dogma without introducing request-response messaging into the API.
+Applications gain a standard way to build synchronous boundaries on top of Dogma
+without introducing request-response messaging into the API.
 
 The command execution API remains unified. Callers choose whether to treat
 `ExecuteCommand()` as fire-and-forget or as a bounded wait by passing
-`WithEventObserver`. Adding or removing the option does not change the
+`WithEventObserver`. Adding or removing the option doesn't change the
 fundamental nature of what `ExecuteCommand()` does to the application's state.
 
 The ordering of observed events remains governed by
@@ -86,5 +86,6 @@ conclusion dynamically, after draining the causal work, or statically, by
 inspecting the handler graph before any work runs.
 
 <!-- references -->
+
 [23. Message order guarantees]: 0023-message-order-guarantees.md
 [38. Sequential event observers]: 0038-sequential-event-observers.md

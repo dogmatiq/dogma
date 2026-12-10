@@ -1,4 +1,4 @@
-# 12. Comparison of Identifiers
+# 12. Comparison of identifiers
 
 Date: 2019-12-17
 
@@ -6,21 +6,21 @@ Date: 2019-12-17
 
 Accepted
 
-- Amended by [20. Constraints on Identifier Values](0020-identifier-constraints.md)
+- Amended by [20. Constraints on identifier values](0020-identifier-constraints.md)
 
 ## Context
 
-Identifiers — the names and keys used to identify applications and handlers —
-must be compared by engines to determine if two such entities are to be
-considered equivalent.
+Engines must compare identifiers — the names and keys used to identify
+applications and handlers — to determine whether two such entities are
+equivalent.
 
-The documentation specifies that such keys must be non-empty UTF-8 strings
-consisting of printable characters without whitespace, but it did not previously
-specify how such strings would be compared.
+According to the documentation, these keys must be non-empty UTF-8 strings of
+printable characters, with no whitespace. The documentation didn't specify how
+to compare them.
 
 These identifiers are either partially or entirely immutable and generated as
-part of the source code. They do not need to be parsed and validated from user
-input.
+part of the source code. They don't come from user input, so engines don't need
+to parse and validate them.
 
 ## Decision
 
@@ -30,12 +30,11 @@ semantics for identifiers.
 ## Consequences
 
 Existing tooling and engine implementations, such as `configkit` and the
-in-memory engine implementation in `testkit` do not need to be changed.
-Identifiers can be compared using Go's standard comparison operators.
+in-memory engine implementation in `testkit`, don't need to change. Engines can
+compare identifiers using Go's standard comparison operators.
 
-It is possible that two identifiers may appear to be equal but consist of
-different byte sequences. For example, when a character with a diacritic mark is
-represented with a single code point, versus with combining characters. This is
-considered unlikely to present problems in practice, but nonetheless it is worth
-mentioning that the onus is on the application developer to normalize any UTF-8
-identifiers.
+It's possible that two identifiers may appear to be equal but consist of
+different byte sequences. For example, one identifier might use a single code
+point for a character with a diacritic mark, while the other uses combining
+characters. We consider this unlikely to cause problems in practice. Even so,
+it's up to the application developer to normalize any UTF-8 identifiers.

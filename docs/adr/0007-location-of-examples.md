@@ -8,20 +8,18 @@ Accepted
 
 ## Context
 
-We need to decide whether Dogma's examples should reside in the `dogma`
-repository itself, or a separate `examples` repository.
+We need to decide whether Dogma's examples should live in the `dogma` repository
+itself, or in a separate `examples` repository.
 
 ## Decision
 
-We've decided to move the examples to a separate repository, so that we can
-provide fully functional examples that depend on modules/packages that we would
-not want to have as dependants of `dogma` itself, such as `mysql`, etc.
+We've decided to move the examples to a separate repository. That way, we can
+provide fully functional examples that depend on modules and packages that we
+don't want `dogma` itself to depend on, such as `mysql`.
 
 ## Consequences
 
-As always, introducing more repositories increases the overhead of dependency
-management for Dogmatiq maintainers. However, keeping any code that is not
-directly related to interoperability outside of `dogma` removes the possibility
-of having to release a new major semantic version due to a
-backwards-incompatible change that only affected the ancillary code and not the
-Dogma API itself.
+As always, more repositories mean more work for Dogmatiq maintainers to manage
+dependencies. However, keeping code that isn't directly related to
+interoperability outside `dogma` means that a breaking change to that code never
+forces a new major version of `dogma`.

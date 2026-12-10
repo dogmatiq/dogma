@@ -7,8 +7,8 @@ import (
 	"uuid"
 )
 
-// A ProcessMessageHandler encapsulates an application's "workflow" logic -
-// stateful decision-making that spans multiple [Command] messages.
+// A ProcessMessageHandler encapsulates an application's "workflow" logic, which
+// makes stateful decisions that span multiple [Command] messages.
 //
 // It handles [Event] messages and executes [Command] to enact further
 // application state changes. It may also schedule [Deadline] messages to perform
@@ -26,11 +26,10 @@ import (
 // customer's purchase, but shouldn't calculate the refund amount or interact
 // directly with the payment processor.
 //
-// When a new event route is added to an existing process, the engine does not
-// guarantee delivery of historical events of the new type. Some, all, or none
-// of the historical events may be delivered, depending on the engine's
-// consumption tracking. To ensure a process sees the complete event history for
-// all of its routes, deploy it as a new handler with a new identity.
+// Adding an event route to an existing process doesn't guarantee delivery of
+// the historical events of the new type. The engine may deliver some, all, or
+// none of them, depending on how it tracks which events the process has
+// consumed.
 //
 // The engine may call the handler's methods from multiple goroutines
 // concurrently.
@@ -61,20 +60,20 @@ type ProcessMessageHandler[R ProcessRoot] interface {
 	//
 	// If ok is false, the handler ignores the event. Otherwise, the returned ID
 	// uniquely identifies the target instance. For example, in a shopping cart
-	// checkout process, the instance ID might be the customer's ID. RFC 9562
-	// UUIDs are the recommended format.
+	// checkout process, the instance ID might be the customer's ID. The
+	// recommended format is an RFC 9562 UUID.
 	//
-	// The ID must be between 1 and 1024 bytes of valid UTF-8, and must not
-	// contain the NUL character (U+0000).
+	// The ID must be between 1 and 1024 bytes of valid UTF-8, and can't contain
+	// the NUL character (U+0000).
 	//
 	// Events routed to the same instance operate on the same state. There's no
-	// need to create an instance in advance - it "exists" once the handler
+	// need to create an instance in advance: it "exists" once the handler
 	// modifies its [ProcessRoot], executes a [Command], or schedules a
 	// [Deadline] against it.
 	//
 	// The engine calls this method before handling the [Event]. The
-	// implementation may query external data - such as the application's
-	// projections - but this isn't recommended. Wherever possible, it should
+	// implementation may query external data, such as the application's
+	// projections, but this isn't recommended. Wherever possible, it should
 	// derive the ID from information within e.
 	//
 	// If the process instance identified by the returned ID has ended, the
@@ -94,12 +93,13 @@ type ProcessMessageHandler[R ProcessRoot] interface {
 	//
 	// The implementation may change the instance's state, execute [Command]
 	// messages, schedule [Deadline] messages, or end the process. It may query
-	// external data - such as the application's projections - but this isn't
+	// external data, such as the application's projections, but this isn't
 	// recommended. Wherever possible, logic should depend solely on information
 	// within r, s, and e.
 	//
-	// The implementation must not modify r directly; use [ProcessScope].Mutate
-	// instead. The callback passed to Mutate must not use r or s.
+	// Treat r as read-only. To change the instance's state, pass
+	// [ProcessScope].Mutate a function that changes the root it receives. Once
+	// Mutate returns, r reflects the change.
 	//
 	// The engine atomically persists the state changes, events, and deadlines
 	// produced by exactly one successful invocation of this method for each
@@ -129,12 +129,13 @@ type ProcessMessageHandler[R ProcessRoot] interface {
 	//
 	// The implementation may change the instance's state, execute [Command]
 	// messages, schedule [Deadline] messages, or end the process. It may query
-	// external data - such as the application's projections - but this isn't
+	// external data, such as the application's projections, but this isn't
 	// recommended. Wherever possible, logic should depend solely on information
 	// within r, s, and d.
 	//
-	// The implementation must not modify r directly; use [ProcessScope].Mutate
-	// instead. The callback passed to Mutate must not use r or s.
+	// Treat r as read-only. To change the instance's state, pass
+	// [ProcessScope].Mutate a function that changes the root it receives. Once
+	// Mutate returns, r reflects the change.
 	//
 	// The engine atomically persists the state changes, events, and deadlines
 	// produced by exactly one successful invocation of this method for each
@@ -174,14 +175,15 @@ type ProcessRoot interface {
 	// non-technical stakeholders familiar with the application's domain.
 	// It's not intended for display to end users.
 	//
-	// The description should not include the instance's identity.
+	// The description shouldn't include the instance's identity.
 	//
-	// ended is true if [ProcessScope].End has been called for this instance;
-	// the description may reflect this, for example by using past tense to
-	// indicate that the process has completed.
+	// ended is true if the handler has called [ProcessScope].End for this
+	// instance. The description may reflect this, for example by using past
+	// tense to indicate that the process has completed.
 	//
-	// A single line of 120 characters or fewer is recommended. The engine may
-	// truncate longer descriptions when it stores or displays them.
+	// The description should fit on a single line of 120 characters or fewer.
+	// The engine may truncate longer descriptions when it stores or displays
+	// them.
 	//
 	// Use lowercase with no trailing punctuation. Omit sensitive
 	// information. For example: "awaiting seller response, offer placed".
@@ -190,14 +192,15 @@ type ProcessRoot interface {
 	// describe.
 	ProcessInstanceDescription(ended bool) string
 
-	// MarshalBinary returns a binary representation of the process instsance's
+	// MarshalBinary returns a binary representation of the process instance's
 	// current state.
 	MarshalBinary() ([]byte, error)
 
 	// UnmarshalBinary populates the process instance's state from its binary
 	// representation.
 	//
-	// The implementation must clone the data if it is used after returning.
+	// The implementation must copy any part of data that it keeps after
+	// returning, because the engine may reuse that memory.
 	UnmarshalBinary(data []byte) error
 }
 
@@ -242,23 +245,27 @@ type ProcessScope[R ProcessRoot] interface {
 	// the NUL character (U+0000).
 	InstanceID() string
 
-	// Mutate changes the process instance's state by calling fn with the
-	// current root, making the state changes visible to the handler
-	// immediately.
+	// Mutate changes the process instance's state by calling fn, making the
+	// state changes visible to the handler immediately.
 	//
-	// The callback must not call any methods on the scope.
+	// fn receives mr, the instance's current root, and changes it in place.
 	//
-	// The engine may elide the call to fn - for example, when the root is a
-	// [StatelessProcessRoot]. Because fn may not execute, it must not perform
-	// side-effects beyond mutating the root.
+	// fn must not call any methods on the scope, and must not have side-effects
+	// beyond changing mr, because the engine may skip the call to fn, for
+	// example when the root is a [StatelessProcessRoot]. Decide whether and how
+	// to change the root before calling Mutate.
 	//
-	// It is acceptable for the net effect of fn to be a no-op - for example,
-	// setting a field to the value it already holds.
+	// fn must not read the r parameter of [ProcessMessageHandler].HandleEvent
+	// or [ProcessMessageHandler].HandleDeadline. It must read and change mr
+	// instead.
 	//
-	// Mutate may be called more than once.
+	// fn may have no net effect, such as when it sets a field to the value it
+	// already holds.
+	//
+	// The handler may call Mutate more than once.
 	//
 	// This method panics if the process instance has ended.
-	Mutate(fn func(r R))
+	Mutate(fn func(mr R))
 
 	// End signals the end of a process.
 	//
@@ -315,8 +322,7 @@ type ProcessDeadlineScope[R ProcessRoot] interface {
 	// deadline message.
 	MessageID() uuid.UUID
 
-	// ScheduledFor returns the time at which the deadline message is to be
-	// delivered.
+	// ScheduledFor returns the time at which the deadline message is due.
 	//
 	// Even though the engine attempts to deliver deadline messages at their
 	// scheduled time, it may deliver them later when recovering from downtime
@@ -395,11 +401,11 @@ func (*StatelessProcessRoot) UnmarshalBinary(data []byte) error {
 	return nil
 }
 
-// UntypedProcessMessageHandler returns a type-erased adaptor for h that
+// UntypedProcessMessageHandler returns a type-erased adapter for h that
 // implements [ProcessMessageHandler] with [ProcessRoot] as the type parameter.
 //
-// If h already has [ProcessRoot] as its type parameter, it is returned
-// unchanged.
+// If h already has [ProcessRoot] as its type parameter,
+// UntypedProcessMessageHandler returns h unchanged.
 //
 // Use [UnwrapHandler] to recover the original handler from the returned value.
 func UntypedProcessMessageHandler[R ProcessRoot](h ProcessMessageHandler[R]) ProcessMessageHandler[ProcessRoot] {
@@ -475,8 +481,8 @@ type untypedProcessEventScope[R ProcessRoot] struct {
 }
 
 func (a untypedProcessEventScope[R]) Mutate(fn func(R)) {
-	a.ProcessEventScope.Mutate(func(r ProcessRoot) {
-		fn(r.(R))
+	a.ProcessEventScope.Mutate(func(mr ProcessRoot) {
+		fn(mr.(R))
 	})
 }
 
@@ -487,7 +493,7 @@ type untypedProcessDeadlineScope[R ProcessRoot] struct {
 }
 
 func (a untypedProcessDeadlineScope[R]) Mutate(fn func(R)) {
-	a.ProcessDeadlineScope.Mutate(func(r ProcessRoot) {
-		fn(r.(R))
+	a.ProcessDeadlineScope.Mutate(func(mr ProcessRoot) {
+		fn(mr.(R))
 	})
 }

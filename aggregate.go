@@ -2,16 +2,17 @@ package dogma
 
 import "uuid"
 
-// An AggregateMessageHandler encapsulates an application's "invariant" logic -
-// conditions that must always hold true.
+// An AggregateMessageHandler encapsulates an application's "invariant" logic,
+// which enforces conditions that must always hold true.
 //
 // It handles [Command] messages and records [Event] messages that represent
 // changes to application state.
 //
-// An "aggregate" is a collection of related business entities that behave as a
-// cohesive whole, such as a shopping cart and the items within it. The
-// aggregate message handler manages the behavior and state of such aggregates.
-// The term doesn't refer to data aggregation or summarization.
+// An "aggregate" is a group of business entities whose state must stay
+// consistent with each other, such as a shopping cart and the items within it.
+// The aggregate message handler manages the behavior and state of such
+// aggregates. In this context, the term doesn't refer to data aggregation or
+// summarization.
 //
 // Each aggregate message handler typically manages multiple instances, where
 // each instance represents a distinct occurrence of the aggregate. For example,
@@ -47,13 +48,13 @@ type AggregateMessageHandler[R AggregateRoot] interface {
 	//
 	// The return value uniquely identifies the target instance. For example, in
 	// a shopping cart aggregate, the instance ID might be the customer's ID.
-	// RFC 9562 UUIDs are the recommended format.
+	// The recommended format is an RFC 9562 UUID.
 	//
-	// The ID must be between 1 and 1024 bytes of valid UTF-8, and must not
-	// contain the NUL character (U+0000).
+	// The ID must be between 1 and 1024 bytes of valid UTF-8, and can't contain
+	// the NUL character (U+0000).
 	//
 	// Commands routed to the same instance operate on the same state. There's
-	// no need to create an instance in advance - it "exists" once the handler
+	// no need to create an instance in advance: it "exists" once the handler
 	// records an [Event] against it.
 	//
 	// The engine calls this method before handling the [Command]. The
@@ -68,8 +69,10 @@ type AggregateMessageHandler[R AggregateRoot] interface {
 	// reflects the state of the targeted instance after applying its historical
 	// events.
 	//
-	// The implementation must not cause external side-effects or modify r
-	// directly. Logic must depend only on information within r, s, and c.
+	// The implementation must change r only by recording events. It must have
+	// no external side-effects, because the engine may call this method more
+	// than once for the same command. Logic must depend only on information
+	// within r, s, and c.
 	//
 	// The engine atomically persists the events recorded by exactly one
 	// successful invocation of this method for each command message. It doesn't
@@ -100,10 +103,11 @@ type AggregateRoot interface {
 	// non-technical stakeholders familiar with the application's domain.
 	// It's not intended for display to end users.
 	//
-	// The description should not include the instance's identity.
+	// The description shouldn't include the instance's identity.
 	//
-	// A single line of 120 characters or fewer is recommended. The engine may
-	// truncate longer descriptions when it stores or displays them.
+	// The description should fit on a single line of 120 characters or fewer.
+	// The engine may truncate longer descriptions when it stores or displays
+	// them.
 	//
 	// Use lowercase with no trailing punctuation. Omit sensitive
 	// information. For example: "3 items, awaiting payment".
@@ -134,7 +138,8 @@ type AggregateRoot interface {
 	// UnmarshalBinary populates the aggregate instance's state from its binary
 	// representation.
 	//
-	// The implementation must clone the data if it is used after returning.
+	// The implementation must copy any part of data that it keeps after
+	// returning, because the engine may reuse that memory.
 	UnmarshalBinary(data []byte) error
 }
 
@@ -203,12 +208,12 @@ func (NoSnapshotBehavior) UnmarshalBinary([]byte) error {
 	return ErrNotSupported
 }
 
-// UntypedAggregateMessageHandler returns a type-erased adaptor for h that
+// UntypedAggregateMessageHandler returns a type-erased adapter for h that
 // implements [AggregateMessageHandler] with [AggregateRoot] as the type
 // parameter.
 //
-// If h already has [AggregateRoot] as its type parameter, it is
-// returned unchanged.
+// If h already has [AggregateRoot] as its type parameter,
+// UntypedAggregateMessageHandler returns h unchanged.
 //
 // Use [UnwrapHandler] to recover the original handler from the returned value.
 func UntypedAggregateMessageHandler[R AggregateRoot](h AggregateMessageHandler[R]) AggregateMessageHandler[AggregateRoot] {

@@ -206,15 +206,14 @@ type messageTypes struct {
 // messageTypeRegistry is a global registry of types that implement [Command],
 // [Event], and [Deadline].
 //
-// The messageTypes value is immutable. Every addition to the registry creates a
-// new messageTypes value that atomically replaces the old value. The registry
-// doesn't support removal of registered types.
+// The [messageTypes] value is immutable. Every addition to the registry creates
+// a new [messageTypes] value that atomically replaces the old value. The
+// registry doesn't support removal of registered types.
 //
-// Assuming that additions to the registry typically occur within init()
-// functions, and that additions after module initialization are rare, this
-// approach should offer good read performance (just an atomic load) with a
-// minor penalty during initialization due to repeated map and slice clones -
-// while still providing thread safety.
+// Additions to the registry usually happen in init() functions, and additions
+// after package initialization are rare. With this design, each read is a
+// single atomic load and is safe for concurrent use. The cost is that each
+// addition clones the maps and the slice, which slows initialization slightly.
 var messageTypeRegistry atomic.Pointer[messageTypes]
 
 func queryMessageRegistry(fn func(*messageTypes)) {

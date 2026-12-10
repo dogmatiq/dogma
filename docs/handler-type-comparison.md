@@ -3,7 +3,7 @@
 This document compares the four Dogma handler types, highlighting their roles in
 message flow, data access, and external interaction.
 
-If you're new to Dogma, start by familiarising yourself with the key [concepts].
+If you're new to Dogma, start by familiarizing yourself with the key [concepts].
 
 > [!TIP]
 > Consult the [glossary] for definitions of terms used in this document.
@@ -26,7 +26,7 @@ If you're new to Dogma, start by familiarising yourself with the key [concepts].
 - `~` supported, but not recommended
 - `↓` consumes
 - `↑` produces
-- `⇅` produces & consumes
+- `⇅` produces and consumes
 - `—` not applicable
 
 ## Definitions
@@ -79,13 +79,13 @@ handler's side-effects.
 - Aggregate and process message handlers use per-**instance** isolation. For
   each instance, the engine ensures that only one message can produce
   side-effects at a time. The handler always sees the current state, including
-  the effects of any prior messages. Messages routed to different instances do
-  not interfere with one another.
+  the effects of any prior messages. Messages routed to different instances
+  don't interfere with one another.
 
-- Integration message handlers use per-**command** isolation. The engine does
-  not guarantee any sequencing between command messages. It delivers each
-  command message independently, and handlers must manage any necessary
-  coordination or consistency themselves.
+- Integration message handlers use per-**command** isolation. The engine doesn't
+  guarantee any sequencing between command messages. It delivers each command
+  message independently, and handlers must manage any necessary coordination or
+  consistency themselves.
 
 - Projection message handlers use per-**event-stream** isolation. The engine
   delivers event messages from a given stream in order and applies their

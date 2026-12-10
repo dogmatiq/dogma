@@ -1,9 +1,13 @@
 # Changelog
 
+<!-- vale off -->
+
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog], and this project adheres to
 [Semantic Versioning].
+
+<!-- vale on -->
 
 <!-- references -->
 
@@ -28,8 +32,9 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 - **[ENGINE BC]** `WithEventObserver()` now documents that the engine calls
   event observers one at a time, and that every call returns before
-  `ExecuteCommand()` returns. It also documents that observers see events from
-  a single aggregate instance in the order they were recorded. See [ADR-38].
+  `ExecuteCommand()` returns. It also documents that observers see events from a
+  single aggregate instance in the order that the handler recorded them. See
+  [ADR-38].
 - **[BC]** Aggregate and process instance IDs and idempotency keys must now be
   between 1 and 1024 bytes of valid UTF-8, and must not contain the NUL
   character (U+0000). Engines must accept every ID that meets this rule. See
@@ -38,7 +43,7 @@ The format is based on [Keep a Changelog], and this project adheres to
   letter, as defined by `unicode.IsLetter()`. See [ADR-40].
 - `Message.MessageDescription()`,
   `AggregateRoot.AggregateInstanceDescription()`,
-  `ProcessRoot.ProcessInstanceDescription()` and `HandlerScope.Log()` now
+  `ProcessRoot.ProcessInstanceDescription()`, and `HandlerScope.Log()` now
   recommend a single line of 120 characters or fewer, and document that the
   engine may truncate longer text.
 
@@ -47,7 +52,7 @@ The format is based on [Keep a Changelog], and this project adheres to
 ### Added
 
 - **[ENGINE BC]** Added `MessageID()` method to `AggregateCommandScope`,
-  `ProcessEventScope`, `ProcessDeadlineScope`, `IntegrationCommandScope` and
+  `ProcessEventScope`, `ProcessDeadlineScope`, `IntegrationCommandScope`, and
   `ProjectionEventScope`.
 
 ### Changed
@@ -73,11 +78,12 @@ The format is based on [Keep a Changelog], and this project adheres to
 This release introduces `ProcessScope.Mutate()`, which replaces direct
 mutation of the process root, giving the engine an explicit signal that state
 has changed. Existing process handlers that mutate their root directly are now
-incorrect but will still compile — review all process handlers carefully.
+incorrect but will still compile — check every process handler for code that
+mutates its root without calling `Mutate()`.
 
 It also renames the "timeout" concept to "deadline", aligning with Go's
 convention that a deadline is a specific point in time rather than a duration.
-The semantics are unchanged.
+The semantics stay the same.
 
 ### Added
 
@@ -99,15 +105,15 @@ The semantics are unchanged.
 
 ## [0.23.0] - 2026-04-25
 
-This release genericizes `AggregateMessageHandler` and `ProcessMessageHandler`
-by their root type, providing compile-time type safety for aggregate roots and
-process roots.
+This release adds a type parameter for the root type to
+`AggregateMessageHandler` and `ProcessMessageHandler`, providing compile-time
+type safety for aggregate roots and process roots.
 
 ### Changed
 
-- **[BC]** `StatelessProcessRoot` is now an exported struct type instead of a
-  package-level variable.
-- **[BC]** The following types and functions are now parameterized by their
+- **[BC]** Changed `StatelessProcessRoot` from a package-level variable to an
+  exported struct type.
+- **[BC]** The following types and functions now take a type parameter for their
   concrete `AggregateRoot` or `ProcessRoot` type:
   - `AggregateMessageHandler`
   - `AggregateCommandScope`
@@ -122,14 +128,14 @@ process roots.
 ### Added
 
 - Added `UntypedAggregateMessageHandler()` and `UntypedProcessMessageHandler()`.
-- Added `UnwrapHandler()` for recursively unwrapping handler adaptors.
+- Added `UnwrapHandler()` for recursively unwrapping handler adapters.
 
 ## [0.22.0] - 2026-04-24
 
 ### Changed
 
 - **[BC]** `ProcessRoot.ProcessInstanceDescription()` now accepts an `ended`
-  parameter that is `true` if `ProcessScope.End()` has been called.
+  parameter that's `true` if the handler has called `ProcessScope.End()`.
 
 ## [0.21.0] - 2026-04-19
 
@@ -143,7 +149,7 @@ process roots.
 ### Changed
 
 - **[BC]** Callers that use `WithIdempotencyKey()` must retry `ExecuteCommand()`
-  until it returns `nil`, or the command may be lost.
+  until it returns `nil`, or the engine may lose the command.
 
 ## [0.19.1] - 2025-12-09
 
@@ -196,29 +202,30 @@ process roots.
 - **[BC]** Added `Message.MarshalBinary()` and `UnmarshalBinary()` methods.
 - **[BC]** Added `AggregateRoot.MarshalBinary()` and `UnmarshalBinary()` methods.
 - **[BC]** Added `ProcessRoot.MarshalBinary()` and `UnmarshalBinary()` methods.
-- Added `ErrNotSupported` to indicate that a feature is not supported. It is
-  currently allowed to be returned by the `AggregateRoot` marshaling methods.
+- Added `ErrNotSupported` to indicate that a feature isn't supported. Currently,
+  the `AggregateRoot` marshaling methods are the only methods allowed to return
+  `ErrNotSupported`.
 - Added `NoSnapshotBehavior` embeddable type for aggregates that don't support
   binary snapshots.
 
 ### Changed
 
-- **[BC]** Implementations of `Message` must now be implemented using pointer
-  receivers, as this is the only implementation pattern that makes sense with
-  the addition of the `Message.UnmarshalBinary()` method. Accordingly,
-  `RegisterCommand()`, `RegisterEvent()` and `RegisterTimeout()` now require a
-  type parameter that is a pointer.
+- **[BC]** Implementations of `Message` must now use pointer receivers, as this
+  is the only implementation pattern that makes sense with the addition of the
+  `Message.UnmarshalBinary()` method. Accordingly, `RegisterCommand()`,
+  `RegisterEvent()`, and `RegisterTimeout()` now require a type parameter that's
+  a pointer.
 
 ## [0.16.0] - 2025-09-14
 
-This release changes how handlers are added to an application. It introduces the
+This release changes how you add handlers to an application. It introduces the
 `ApplicationConfigurer.Routes()` method to replace the `RegisterAggregate()`,
 `RegisterProcess()`, `RegisterIntegration()`, and `RegisterProjection()`
-methods, which have been removed.
+methods, which this release removes.
 
-It also introduces a global message type registry. The application-defined types
-that implement `Command`, `Event`, and `Timeout` must now be added to the
-registry before they can be used in handler routes.
+It also introduces a global message type registry. Applications must now add
+their types that implement `Command`, `Event`, and `Timeout` to the registry
+before using them in handler routes.
 
 ### Added
 
@@ -226,21 +233,22 @@ registry before they can be used in handler routes.
 - Added `ViaAggregate()`, `ViaProcess()`, `ViaIntegration()`, and
   `ViaProjection()` for use with `ApplicationConfigurer.Routes()`.
 - Added `AggregateHandlerRoute`, `ProcessHandlerRoute`,
-  `IntegrationHandlerRoute` and `ProjectionHandlerRoute` types.
+  `IntegrationHandlerRoute`, and `ProjectionHandlerRoute` types.
 - Added `RegisterCommand()`, `RegisterEvent()`, and `RegisterTimeout()` for
   adding types to the message type registry. These functions panic if called
   with a pointer to a type that uses non-pointer receivers to implement the
   `Message` interface. If a type implements `Command`, `Event`, or `Timeout`
-  using pointer receivers then a pointer type must be used; otherwise, a
-  non-pointer type must be used.
+  using pointer receivers, register its pointer type; otherwise, register the
+  non-pointer type.
 - Added `RegisteredMessageTypes()` and `RegisteredMessageTypeFor()` for querying
   the message type registry.
 - Added `Now()` method to `AggregateCommandScope`, `ProcessEventScope`,
-  `ProcessTimeoutScope`, `IntegrationCommandScope` and `ProjectionEventScope`.
+  `ProcessTimeoutScope`, `IntegrationCommandScope`, and `ProjectionEventScope`.
 - Added `WithIdempotencyKey()` option for `CommandExecutor`.
 - **[ENGINE BC]** Added `Routes()` method to `ApplicationConfigurer`.
-- **[ENGINE BC]** Added `MessageValidationScope` interface, which is embedded in
-  `CommandValidationScope`, `EventValidationScope` and `TimeoutValidationScope`.
+- **[ENGINE BC]** Added `MessageValidationScope` interface, which
+  `CommandValidationScope`, `EventValidationScope`, and `TimeoutValidationScope`
+  embed.
 - **[ENGINE BC]** Added `MessageValidationScope.IsNew()` method.
 - **[ENGINE BC]** Added `RecordedAt()` method to `EventValidationScope`.
 - **[ENGINE BC]** Added `ScheduledAt()` and `ScheduledFor()` methods to
@@ -249,7 +257,7 @@ registry before they can be used in handler routes.
 ### Changed
 
 - **[BC]** `HandlesCommand()`,`ExecutesCommand()`, `HandlesEvent()`,
-  `RecordsEvent()` and `SchedulesTimeout()` now panic if the message type isn't
+  `RecordsEvent()`, and `SchedulesTimeout()` now panic if the message type isn't
   in the message registry.
 - **[BC]** Changed `ProjectionMessageHandler.HandleEvent()` to explicitly use
   event stream IDs and event offsets for OCC, instead of abstract versioned
@@ -283,22 +291,22 @@ registry before they can be used in handler routes.
 ### Changed
 
 - Bumped minimum Go version to v1.23.
-- **[BC]** The `Validate()` methods on the `Command`, `Event` and `Timeout`
-  interfaces now require a `CommandValidationScope`, `EventValidationScope` or
+- **[BC]** The `Validate()` methods on the `Command`, `Event`, and `Timeout`
+  interfaces now require a `CommandValidationScope`, `EventValidationScope`, or
   `TimeoutValidationScope` argument, respectively.
 
 ### Added
 
-- Added `CommandValidationScope`, `EventValidationScope` and
+- Added `CommandValidationScope`, `EventValidationScope`, and
   `TimeoutValidationScope` interfaces. These interfaces are currently empty, but
-  methods will be added in the future without causing application-facing
+  future releases will add methods to them without causing application-facing
   compatibility issues.
 
 ### Deprecated
 
-- The `Message` interface is **no longer deprecated** as it sees widespread use
-  within engine implementations. Applications should continue to use the
-  more-specific `Command`, `Event` and `Timeout` interfaces wherever possible,
+- **Reversed the deprecation** of the `Message` interface, as it sees widespread
+  use within engine implementations. Applications should continue to use the
+  more-specific `Command`, `Event`, and `Timeout` interfaces wherever possible,
   which no longer share compatible method sets.
 
 ## [0.14.3] - 2024-09-27
@@ -318,17 +326,17 @@ registry before they can be used in handler routes.
 
 ### Deprecated
 
-- The `fixtures` sub-package, which is used internally to test Dogma engine and
-  toolkit implementations, is now deprecated. It will be removed in a future
-  release.
+- Deprecated the `fixtures` sub-package, which Dogmatiq uses internally to test
+  Dogma engine and toolkit implementations. A future release will remove the
+  package.
 
 ## [0.14.0] - 2024-08-17
 
 ### Changed
 
-- **[BC]** The `Command`, `Event` and `Timeout` interfaces are no longer aliases
-  for `Command`, they're distinct types. At this stage these interfaces are
-  method-compatible with the `Message` interface, but they will diverge in a
+- **[BC]** The `Command`, `Event`, and `Timeout` interfaces are no longer
+  aliases for `Command`, they're distinct types. At this stage these interfaces
+  are method-compatible with the `Message` interface, but they will diverge in a
   future release.
 
 ### Removed
@@ -344,8 +352,8 @@ handling messages.
 
 ### Deprecated
 
-- Marked the `Message` interface as deprecated. It may be removed in a future
-  release.
+- Marked the `Message` interface as deprecated. A future release may remove the
+  interface.
 
 ## [0.13.1]
 
@@ -374,7 +382,7 @@ handling messages.
 ### Removed
 
 This release marks 9 months since the release of [0.12.0], which deprecated
-multiple elements of the API. Those elements have been removed in this release.
+multiple elements of the API. This release removes those elements.
 
 - **[BC]** Remove deprecated message routing methods (use `.Route()` instead)
   - `AggregateConfigurer.ConsumesCommandType()`
@@ -393,8 +401,8 @@ multiple elements of the API. Those elements have been removed in this release.
 
 ### Changed
 
-- **[BC]** Application and handler identity names are now limited to 255
-  bytes in length. This is a change to the specification/documentation only.
+- **[BC]** Application and handler identity names can now be at most 255 bytes
+  long. This is a change to the specification/documentation only.
 
 ## [0.12.0] - 2023-04-09
 
@@ -411,8 +419,8 @@ practices.**
 
 Otherwise, most significant change is the introduction of `Routes()` methods to
 handler configurer interfaces. Implementers should use `Routes()` in preference
-to the existing `Consumes*Type()` and `Produces*Type()` methods, which are now
-deprecated.
+to the existing `Consumes*Type()` and `Produces*Type()` methods, which this
+release deprecates.
 
 The `Routes()` API accepts arguments that use [type parameters] to communicate
 message types. It also offers more extensible interface that allows future
@@ -425,7 +433,7 @@ support for per-message routing configuration without further breaking changes.
 
 - **[BC]** Added `MessageDescription()` method to `Message` interface
 - **[BC]** Added `Validate()` method to `Message` interface
-- Added `Command`, `Event` and `Timeout` as aliases for `Message` in preparation for stricter static message typing
+- Added `Command`, `Event`, and `Timeout` as aliases for `Message` in preparation for stricter static message typing
 
 #### Routing API
 
@@ -583,7 +591,7 @@ No engines except [testkit] are able to provide a meaningful implementation of
 
 ### Added
 
-- Applications and handlers are now assigned an immutable "key"
+- Applications and handlers now have an immutable "key"
 - **[BC]** Add `k` and `v` parameters to `ProjectionMessageHandler.HandleEvent()`
 - **[BC]** Add `ProjectionMessageHandler.Recover()` and `Discard()`
 - **[BC]** Add `ProcessMessageHandler.TimeoutHint()`

@@ -9,10 +9,10 @@ import (
 // A ProjectionMessageHandler builds a denormalized view of the application's
 // state that's optimized for querying.
 //
-// It handles [Event] messages to build and update projections - partial
-// representations of application state tailored to specific use cases. For
-// example, a projection might contain a list of customers with active shopping
-// carts.
+// It handles [Event] messages to build and update projections. A projection
+// represents part of the application's state, tailored to a specific use case.
+// For example, a projection might contain a list of customers with active
+// shopping carts.
 //
 // Each event belongs to an ordered event stream, identified by a UUID. The
 // engine delivers events in the order they appear on the stream, using a
@@ -24,13 +24,14 @@ import (
 // To ensure exactly-once event processing, the handler must implement
 // optimistic concurrency control (OCC) based on each event's position within an
 // event stream. The [github.com/dogmatiq/projectionkit] module provides
-// adaptors for popular databases, like PostgreSQL and DynamoDB, that handle the
+// adapters for popular databases, like PostgreSQL and DynamoDB, that handle the
 // OCC details.
 //
-// When a new event route is added to an existing projection, the engine does
-// not guarantee delivery of historical events of the new type. Some, all, or
-// none of the historical events may be delivered, depending on the engine's
-// consumption tracking. Call [ProjectionMessageHandler].Reset to clear all
+// Adding an event route to an existing projection doesn't guarantee delivery
+// of the historical events of the new type. The engine may deliver some, all,
+// or none of them, depending on how it tracks which events the projection has
+// consumed. If the application can tolerate incomplete projection data while
+// the engine rebuilds it, call [ProjectionMessageHandler].Reset to clear all
 // checkpoint offsets and rebuild the projection from a complete event history.
 //
 // The engine may call the handler's methods from multiple goroutines
@@ -142,7 +143,7 @@ type ProjectionMessageHandler interface {
 	// projection data is rebuilt by handling all historical events.
 	//
 	// Not all projections can be reset. Embed [NoResetBehavior] in the handler
-	// to indicate that reset is not supported.
+	// to indicate that it's not supported.
 	Reset(ctx context.Context, s ProjectionResetScope) error
 }
 
@@ -185,8 +186,9 @@ type ProjectionEventScope interface {
 
 	// Offset returns the event's zero-based offset within the stream.
 	//
-	// The offset is required for the projection handler to implement optimistic
-	// concurrency control (OCC). Avoid depending on the offset for application
+	// The projection handler uses the offset for optimistic concurrency control
+	// (OCC): after it applies the event, it sets its checkpoint offset to one
+	// greater than this offset. Avoid depending on the offset for application
 	// logic, such as row ordering, because offsets reflect how the engine
 	// organizes events into streams, not the application's domain. Derive
 	// ordering from event content instead.
@@ -262,7 +264,7 @@ func (NoCompactBehavior) Compact(context.Context, ProjectionCompactScope) error 
 // data isn't feasible or required.
 type NoResetBehavior struct{}
 
-// Reset returns an error indicating that reset is not supported.
+// Reset returns [ErrNotSupported].
 func (NoResetBehavior) Reset(context.Context, ProjectionResetScope) error {
 	return ErrNotSupported
 }
@@ -275,9 +277,7 @@ func (NoResetBehavior) Reset(context.Context, ProjectionResetScope) error {
 // storage can't advance a checkpoint offset on its own.
 type NoAdvanceCheckpointOffsetBehavior struct{}
 
-// AdvanceCheckpointOffset returns an error indicating that advancing a
-// checkpoint offset is not supported. The engine doesn't call it again for
-// this handler.
+// AdvanceCheckpointOffset returns [ErrNotSupported].
 func (NoAdvanceCheckpointOffsetBehavior) AdvanceCheckpointOffset(
 	context.Context,
 	ProjectionAdvanceCheckpointOffsetScope,

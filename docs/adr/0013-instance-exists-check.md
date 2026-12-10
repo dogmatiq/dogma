@@ -13,10 +13,10 @@ When handling a message in an `AggregateMessageHandler` or
 already exists before performing an operation on the scope, such as producing a
 new message or destroying/ending the instance.
 
-For example, it may be necessary to ignore a command that has been sent to an
-aggregate that has been destroyed. Currently, no idiomatic way exists to do
-this, short of calling `Create()` only to immediately call `Destroy()` if
-creation succeeded.
+For example, a handler may need to ignore a command for an aggregate instance
+that it has already destroyed. Currently, no idiomatic way exists to do this,
+short of calling `Create()` only to immediately call `Destroy()` if creation
+succeeded.
 
 ## Decision
 

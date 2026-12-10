@@ -19,43 +19,43 @@ Build message-driven, event-sourced applications in Go.
 Dogma is a comprehensive suite of tools for building robust message-driven
 applications in Go.
 
-It provides an abstraction for describing your application's business logic with
-strict separation from the "engine" responsible for message delivery and
-persistence.
+It gives you an abstraction for describing your application's business logic.
+That logic stays strictly separate from the "engine", which handles message
+delivery and persistence.
 
 ## Features
 
 - **[Event sourcing]** — Dogma records every state change as an immutable event.
-  This enables comprehensive auditing and allows you to build or rebuild
+  This enables comprehensive auditing, and lets you build or rebuild
   read-optimized views from the event history at any time.
 
-- **Grounded in [Domain-Driven Design]** — Dogma adopts core concepts from DDD
-  to guide how developers decompose application logic and how messages flow
+- **Grounded in [Domain-Driven Design]** — Dogma adopts core concepts from DDD.
+  They guide how developers decompose application logic, and how messages flow
   between components.
 
 - **High-level testing** — Dogma's [testkit] module encourages behavior-driven
-  testing by helping you make assertions about message flow rather than
-  application state. It integrates seamlessly with Go's standard [testing]
-  package.
+  testing. It helps you make assertions about message flow, rather than
+  application state. It works with Go's standard [testing] package.
 
 - **Native introspection** — Dogma's static analysis tools visualize message
-  flow and application structure, enabling discovery of domain events across
-  large codebases and multi-application projects.
+  flow and application structure. They help you discover domain events across
+  large codebases and projects with multiple applications.
 
 - **Domain and infrastructure separation** — Dogma's API enforces a clean
-  separation between application logic and infrastructure concerns such as
-  message delivery, persistence, and telemetry.
+  separation between application logic and infrastructure, such as message
+  delivery, persistence, and telemetry.
 
 - **Type-agnostic** — Dogma lets you represent messages and application state
   using any Go types that implement the standard [`BinaryMarshaler`] and
   [`BinaryUnmarshaler`] interfaces.
 
-- **Flexible persistence** — Dogma supports a range of storage options including
-  PostgreSQL and Amazon DynamoDB, enabling use across diverse environments.
+- **Flexible persistence** — Dogma supports a range of storage options,
+  including PostgreSQL and Amazon DynamoDB. This lets you use it across diverse
+  environments.
 
 ## Ecosystem
 
-Dogma is a collection of Go modules that together provide the tools needed to
+Dogma is a collection of Go modules. Together, they provide the tools needed to
 build, test, analyze, and run message-driven applications.
 
 - [dogma] — Defines the API for building applications.
@@ -64,35 +64,34 @@ build, test, analyze, and run message-driven applications.
 
 ### Engines
 
-An important Dogma concept is that of the [engine] — a Go module embedded within
-your application binary that orchestrates message delivery, state persistence,
-and the execution of application logic.
+An important Dogma concept is the [engine] — a Go module embedded in your
+application's binary that delivers messages, persists state, and runs your
+application logic.
 
-- [runkit] — A reference implementation of a Dogma engine built on PostgreSQL,
-  supporting scaling of a single application across multiple machines.
+- [runkit] — A reference implementation of a Dogma engine built on PostgreSQL.
+  It can scale a single application across multiple machines.
 
 - [testkit] — A set of tools for testing Dogma applications. It includes an
-  in-memory engine that allows inspection of application behavior without
-  persisting state.
+  in-memory engine that lets you inspect your application's behavior without
+  storing state.
 
-## Why _Dogma_?
+## About the name
 
 The name is a tongue-in-cheek nod to the project's strong opinions about how
 best to structure message-driven applications. It's not about rigid
-rule-following, but about embracing consistent patterns that enable rich tooling
-and clarity in complex systems — without sacrificing flexibility where it
-matters.
+rule-following. It's about embracing consistent patterns that enable rich
+tooling and clarity in complex systems — without sacrificing flexibility where
+it matters.
 
-## Getting started
+## Get started
 
-If you're new to Dogma, we recommend starting with the [concepts] document to
-gain a solid understanding of the core ideas and terminology used throughout the
-ecosystem.
+If you're new to Dogma, start with the [concepts] document to gain a solid
+understanding of the core ideas and terms used throughout the ecosystem.
 
-You can also explore the [example] application for a practical, working
+You can also explore the [example] application. It's a practical, working
 implementation that demonstrates key concepts in action.
 
-For reference material, please see the [API documentation] and [glossary].
+For reference material, see the [API documentation] and [glossary].
 
 <!-- references -->
 

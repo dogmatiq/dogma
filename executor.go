@@ -25,12 +25,13 @@ type CommandExecutor interface {
 	// If the application intends to retry execution of the command, use
 	// [WithIdempotencyKey] with the same key on the initial call and on every
 	// retry. This is typically unnecessary if the application's logic already
-	// guarantees that retrying cannot produce duplicate side-effects. When
+	// guarantees that retrying can't produce duplicate side-effects. When
 	// using an idempotency key, the caller is responsible for retrying until
-	// ExecuteCommand returns nil. Otherwise, the command may be lost.
+	// ExecuteCommand returns nil. Otherwise, the engine might never execute the
+	// command.
 	//
-	// Pass [WithEventObserver] to wait until a specific event is recorded
-	// during command execution. If the engine determines that no further
+	// Pass [WithEventObserver] to wait until a handler records a specific event
+	// as a result of the command. If the engine determines that no further
 	// relevant events can occur and none of the observers returned satisfied ==
 	// true, ExecuteCommand returns [ErrEventObserverNotSatisfied].
 	ExecuteCommand(context.Context, Command, ...ExecuteCommandOption) error
@@ -49,12 +50,12 @@ type ExecuteCommandOption interface {
 // initial [CommandExecutor].ExecuteCommand call and on every retry of the same
 // command, so that the engine doesn't execute the command more than once.
 //
-// The key must be between 1 and 1024 bytes of valid UTF-8, and must not contain
+// The key must be between 1 and 1024 bytes of valid UTF-8, and can't contain
 // the NUL character (U+0000).
 //
 // By using an idempotency key, the caller accepts responsibility for retrying
-// until [CommandExecutor].ExecuteCommand returns nil. Otherwise, the command
-// may be lost.
+// until [CommandExecutor].ExecuteCommand returns nil. Otherwise, the engine
+// might never execute the command.
 func WithIdempotencyKey(key string) ExecuteCommandOption {
 	if key == "" {
 		panic("idempotency key cannot be empty")
@@ -77,8 +78,8 @@ func (o IdempotencyKeyOption) Key() string {
 	return o.key
 }
 
-// EventObserver is a callback invoked by the engine for each event of type T
-// recorded as a result of executing a command with
+// EventObserver is a callback that the engine calls for each event of type T
+// that a handler records as a result of a command passed to
 // [CommandExecutor].ExecuteCommand.
 //
 // The observer may retain or mutate e and the values within it.
@@ -87,7 +88,7 @@ func (o IdempotencyKeyOption) Key() string {
 type EventObserver[T Event] func(ctx context.Context, e T) (satisfied bool, err error)
 
 // WithEventObserver returns an [ExecuteCommandOption] that observes events of
-// type T recorded while executing a command.
+// type T that handlers record as a result of the command.
 //
 // It panics if T isn't in the message registry, see [RegisterEvent].
 //
@@ -95,15 +96,15 @@ type EventObserver[T Event] func(ctx context.Context, e T) (satisfied bool, err 
 // satisfied == true, the observer returns a non-nil error, the caller's context
 // ends, or the engine determines that no further relevant events can occur.
 //
-// Multiple WithEventObserver options may be passed to a single call.
-// ExecuteCommand unblocks as soon as any one of the observers is satisfied.
+// A caller may pass more than one WithEventObserver option to a single
+// [CommandExecutor].ExecuteCommand call. ExecuteCommand returns as soon as any
+// one of the observers returns satisfied == true.
 //
-// The engine calls observers one at a time. It never calls two observers
-// concurrently within a single [CommandExecutor].ExecuteCommand call, so
-// observers passed to the same call may share state without further
-// synchronization. Every call to an observer returns before ExecuteCommand
-// returns, and the engine doesn't call any observer after that, so state
-// written by an observer can be read safely once ExecuteCommand has returned.
+// The engine calls the observers passed to a single
+// [CommandExecutor].ExecuteCommand call one at a time, and every call to an
+// observer returns before ExecuteCommand returns. The observers can share state
+// without further synchronization, and the caller can read that state once
+// ExecuteCommand has returned.
 //
 // The engine preserves the order of events from a single aggregate instance.
 // It doesn't guarantee the relative order of events from different handlers or
