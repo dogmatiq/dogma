@@ -40,8 +40,8 @@ example, a shopping cart and the items within it.
 > refer to data aggregation or summarization.
 
 > [!TIP]
-> Informally, the term "aggregate" often refers to an [aggregate message
-> handler].
+> Informally, the term "aggregate" often refers to an
+> [aggregate message handler].
 
 ### Aggregate command scope
 
@@ -335,8 +335,9 @@ A read-optimized view of a subset of the application's [state] constructed by
 observing [event] messages, typically persisted to a database.
 
 > [!TIP]
-> Informally, the term "projection" often refers to a [projection message
-> handler], and "read-model" refers to the view that it builds.
+> Informally, the term "projection" often refers to a
+> [projection message handler], and "read-model" refers to the view that it
+> builds.
 
 ### Projection compact scope
 
