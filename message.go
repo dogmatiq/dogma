@@ -91,16 +91,15 @@ type Command interface {
 	// Well-formedness doesn't depend on the application's current state, which
 	// may still prevent the action.
 	//
-	// The [CommandValidationScope] argument exists for forward-compatibility;
-	// the interface is currently empty.
+	// Validation requirements may change over time. Use the
+	// [CommandValidationScope] to access context that may affect the strictness
+	// or criteria of the validation logic.
 	Validate(CommandValidationScope) error
 }
 
 // CommandValidationScope provides context during [Command] validation.
 //
 // The engine provides the implementation to [Command].Validate.
-//
-// This type exists for forward-compatibility.
 type CommandValidationScope interface {
 	MessageValidationScope
 
