@@ -24,8 +24,8 @@ nothing" when passed an unexpected message type.
 ## Decision
 
 We will reinstate the hard requirement that handlers panic with
-`UnexpectedMessage` when the engine passes them a message to route, but their
-configuration doesn't include that message's type.
+`UnexpectedMessage` when routing a message of a type that they aren't configured
+to consume.
 
 ## Consequences
 

@@ -73,7 +73,7 @@ application logic.
 
 - [testkit] — A set of tools for testing Dogma applications. It includes an
   in-memory engine that lets you inspect your application's behavior without
-  storing state.
+  saving state.
 
 ## About the name
 

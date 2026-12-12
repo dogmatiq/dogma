@@ -24,8 +24,8 @@ This wastes work, but doesn't produce wrong results.
 ## Decision
 
 We will add an `AdvanceCheckpointOffset()` method to `ProjectionMessageHandler`.
-The engine calls it after reading past events that the projection doesn't
-handle, so that the projection can record that progress.
+The engine calls it after it skips events that the projection doesn't handle, so
+that the projection can record that progress.
 
 Advancing the offset follows the same OCC rules as handling an event. The
 projection only records the new offset if its checkpoint offset matches the one

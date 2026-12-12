@@ -61,10 +61,9 @@ constructing the in-memory root value.
   public API no longer has a notion of "existence", a stateless aggregate
   becomes nonsensical.
 - Reinstate the hard requirement that handlers panic with `UnexpectedMessage`
-  when the engine passes them a message to handle, but their configuration
-  doesn't include that message's type. Removing the requirement to call
-  `Create()` should simplify the dispatching logic enough that the panic needs
-  no extra logic.
+  when handling a message of a type that they aren't configured to consume.
+  Removing the requirement to call `Create()` should simplify the dispatching
+  logic enough that the panic needs no extra logic.
 
 In essence, the engine "automatically creates" the aggregate instance the first
 time the handler records an event.

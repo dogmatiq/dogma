@@ -67,9 +67,9 @@ that it doesn't interfere with the regular operation of the projection.
 
 ### Optimal scheduling of compaction
 
-Many aspects of an engine's behavior are engine-specific. By giving the engine
-control over when compaction occurs, we allow engine implementers to make
-informed decisions about when it's appropriate to perform compaction.
+Many aspects of an engine's behavior are engine-specific. Giving the engine
+control over when compaction occurs may let engine implementers make informed
+decisions about when it's appropriate to perform compaction.
 
 For example, an engine may perform compaction only when there is a period of low
 event activity.

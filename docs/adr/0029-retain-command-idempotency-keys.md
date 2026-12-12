@@ -19,11 +19,11 @@ operation into an opaque value. Operation identity can be a deep domain concept.
 With the key, an engine could treat repeated submissions of the same business
 operation as a single command.
 
-We considered removing this feature because of its cost to engines. To detect
-duplicate commands globally, an engine needs to route all commands with an
-idempotency key through a single shared pipeline or queue. This constraint
-limits horizontal scalability and reduces opportunities to optimize command
-throughput.
+We considered removing this feature because of its cost to engines. It pressures
+them to route all commands with an idempotency key through a single shared
+pipeline or queue, so that they can detect duplicate commands globally. Such a
+constraint limits horizontal scalability and reduces opportunities to optimize
+command throughput.
 
 Additionally, the engine can't define business-level duplicate semantics
 reliably. Those semantics belong in application domain logic, where each use

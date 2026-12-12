@@ -401,7 +401,7 @@ multiple elements of the API. This release removes those elements.
 
 ### Changed
 
-- **[BC]** Application and handler identity names can now be at most 255 bytes
+- **[BC]** Application and handler identity names must now be at most 255 bytes
   long. This is a change to the specification/documentation only.
 
 ## [0.12.0] - 2023-04-09

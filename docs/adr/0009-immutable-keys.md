@@ -26,8 +26,8 @@ implementation changes.
 We've decided to add an additional identifier to applications and handlers
 called the "key".
 
-The key exists only so that engines can identify associated data. Therefore, it
-has more stringent requirements on its immutability than the name.
+The key exists specifically so that engines can identify associated data.
+Therefore, it has more stringent requirements on its immutability than the name.
 
 We further recommend the use of an [RFC 9562] UUID as the format of all keys.
 Developers can generate a UUID when they first implement the application or
