@@ -31,8 +31,8 @@ Z
 
 ### Aggregate
 
-A collection of related business entities that behave as a cohesive whole. For
-example, a shopping cart and the items within it.
+A group of business entities whose state must stay consistent with each other.
+For example, a shopping cart and the items within it.
 
 > [!NOTE]
 > In [domain-driven design], an "aggregate" is a group of related entities
