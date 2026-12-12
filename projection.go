@@ -111,8 +111,8 @@ type ProjectionMessageHandler interface {
 	// other than an OCC conflict.
 	//
 	// Not all projections can advance a checkpoint offset this way. Embed
-	// [NoAdvanceCheckpointOffsetBehavior] in the handler to indicate that it's
-	// not supported.
+	// [NoAdvanceCheckpointOffsetBehavior] in the handler to indicate that the
+	// projection doesn't support advancing its checkpoint offset.
 	//
 	// See:
 	//  - [ProjectionAdvanceCheckpointOffsetScope].StreamID
@@ -143,7 +143,7 @@ type ProjectionMessageHandler interface {
 	// projection data is rebuilt by handling all historical events.
 	//
 	// Not all projections can be reset. Embed [NoResetBehavior] in the handler
-	// to indicate that it's not supported.
+	// to indicate that the projection doesn't support resetting.
 	Reset(ctx context.Context, s ProjectionResetScope) error
 }
 

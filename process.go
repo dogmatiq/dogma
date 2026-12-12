@@ -259,8 +259,8 @@ type ProcessScope[R ProcessRoot] interface {
 	// or [ProcessMessageHandler].HandleDeadline. It must read and change mr
 	// instead.
 	//
-	// fn may have no net effect, such as when it sets a field to the value it
-	// already holds.
+	// It's acceptable for fn to have no net effect, such as when it sets a
+	// field to the value it already holds.
 	//
 	// The handler may call Mutate more than once.
 	//
