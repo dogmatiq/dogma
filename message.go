@@ -88,8 +88,8 @@ type Command interface {
 	//
 	// A command is well-formed if it correctly encodes all the information it
 	// needs to represent an action that the application can perform.
-	// Well-formedness depends only on the command itself: the application's
-	// current state may still prevent the action.
+	// Well-formedness doesn't depend on the application's current state, which
+	// may still prevent the action.
 	//
 	// The [CommandValidationScope] argument exists for forward-compatibility;
 	// the interface is currently empty.
@@ -149,8 +149,8 @@ type Deadline interface {
 	//
 	// A deadline is well-formed if it correctly encodes all the information it
 	// needs to accurately represent an action that can occur within the
-	// process. Well-formedness depends only on the deadline itself: the
-	// process's current state may still prevent the action.
+	// process. Well-formedness doesn't depend on the process's current state,
+	// which may still prevent the action.
 	//
 	// Validation requirements may change over time. Use the
 	// [DeadlineValidationScope] to access context that may affect the strictness

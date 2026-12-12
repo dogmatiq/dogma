@@ -50,8 +50,8 @@ type AggregateMessageHandler[R AggregateRoot] interface {
 	// a shopping cart aggregate, the instance ID might be the customer's ID.
 	// The recommended format is an RFC 9562 UUID.
 	//
-	// The ID must be between 1 and 1024 bytes of valid UTF-8, and can't contain
-	// the NUL character (U+0000).
+	// The ID must be between 1 and 1024 bytes of valid UTF-8, and must not
+	// contain the NUL character (U+0000).
 	//
 	// Commands routed to the same instance operate on the same state. There's
 	// no need to create an instance in advance: it "exists" once the handler

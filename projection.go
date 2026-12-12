@@ -187,11 +187,13 @@ type ProjectionEventScope interface {
 	// Offset returns the event's zero-based offset within the stream.
 	//
 	// The projection handler uses the offset for optimistic concurrency control
-	// (OCC): after it applies the event, it sets its checkpoint offset to one
-	// greater than this offset. Avoid depending on the offset for application
-	// logic, such as row ordering, because offsets reflect how the engine
-	// organizes events into streams, not the application's domain. Derive
-	// ordering from event content instead.
+	// (OCC): it atomically applies the event and sets its checkpoint offset to
+	// one greater than this offset.
+	//
+	// Avoid depending on the offset for application logic, such as row
+	// ordering, because offsets reflect how the engine organizes events into
+	// streams, not the application's domain. Derive ordering from event content
+	// instead.
 	Offset() uint64
 
 	// CheckpointOffset returns the offset from which the handler should resume
