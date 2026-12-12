@@ -9,17 +9,17 @@ Superseded
 - Superseded by [21. Remove handler timeout hints](0021-remove-handler-timeout-hints.md)
 
 > [!WARNING]
-> This decision has been superseded. Refer to the replacement ADR(s) listed
-> above.
+> A later decision replaces this one. Refer to the replacement ADRs in the
+> Status section.
 
 ## Context
 
 We need to decide on a mechanism for engine implementations to determine
 suitable timeout durations to apply when handling a message.
 
-For aggregate message handlers, which are not permitted to access external
-resources, a consistent timeout duration should be discernible by the
-engine developers.
+For aggregate message handlers, which aren't permitted to access external
+resources, a consistent timeout duration should be discernible by the engine
+developers.
 
 For all other handler types, which may make network requests or perform CPU
 intensive work, there is no one timeout duration that makes sense in all
@@ -36,11 +36,11 @@ useful "hint" and that the engine should choose a timeout by other means.
 
 ## Consequences
 
-Engine portability is aided by including the timeout "hints" alongside the code
-that is subject to those timeouts.
+Including the timeout "hints" alongside the code that's subject to those
+timeouts improves engine portability.
 
 As always, such a change increases the complexity of the API.
 
 We did discuss leaving the configuration of timeouts as an engine-specific
-problem. However, we ultimately decided that the minor increase in API surface
-area is outweighed by the portability benefits.
+problem. However, we ultimately decided that the portability benefits outweigh
+the minor increase in API surface area.

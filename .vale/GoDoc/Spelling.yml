@@ -1,0 +1,9 @@
+# Checks spelling in Go doc comments, which name parameters and unexported
+# identifiers in plain text. It skips words of one to three lowercase letters,
+# such as "fn" and "ok", and lowerCamelCase words, such as "messageTypes".
+extends: spelling
+message: "Did you really mean '%s'?"
+level: error
+filters:
+  - '^[a-z]{1,3}$'
+  - '^[a-z]+[A-Z][A-Za-z0-9]*$'

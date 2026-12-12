@@ -17,7 +17,7 @@ If you're new to Dogma, start by familiarizing yourself with the key [concepts].
 | [Producers]           | processes, external code |       aggregates, integrations        |       processes       |
 | [Consumers]           | aggregates, integrations | processes, projections, external code |     its producer      |
 | [Delivery]            |       immediately        |       immediately, historically       | at the scheduled time |
-| [Ordering guarantees] |           none           |           per event-stream            |         none          |
+| [Message order]       |           none           |           per event-stream            |         none          |
 | [Permanence]          |        transient         |               permanent               |       transient       |
 
 ## Definitions
@@ -77,18 +77,18 @@ The engine delivers each deadline message **at the scheduled time** — never
 before, though possibly later, such as when the engine recovers from downtime
 or retries after a failure.
 
-### Ordering guarantees
+### Message order
 
-Ordering guarantees describe the delivery sequence that consumers can rely on.
+Message order is the delivery sequence that consumers can rely on.
 
 Command messages have no guaranteed order — the engine may deliver commands in
 any order. Avoid logic that assumes one command arrives before another; when
 one action must follow another, coordinate them with a process.
 
-Event messages are ordered per **event-stream**. Consumers receive the events
-on each [event stream] in the order they occurred, while events on different
-streams may arrive in any order. [Event stream binding] determines which
-events share a stream — in practice, events recorded against the same
+The engine orders event messages per **event-stream**. Consumers receive the
+events on each [event stream] in the order they occurred, while events on
+different streams may arrive in any order. [Event stream binding] determines
+which events share a stream — in practice, events recorded against the same
 aggregate instance, or by a single command, always arrive in order.
 
 Deadline messages have no guaranteed order either — each arrives according to
@@ -113,7 +113,7 @@ a process instance's pending deadlines when the instance ends.
 
 [consumers]: #consumers
 [delivery]: #delivery
-[ordering guarantees]: #ordering-guarantees
+[message order]: #message-order
 [permanence]: #permanence
 [permanent]: #permanence
 [producers]: #producers

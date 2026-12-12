@@ -1,3 +1,0 @@
-TIP
-NOTE|[Nn]ote
-IMPORTANT|[Ii]mportant

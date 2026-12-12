@@ -76,21 +76,21 @@ func TestNoDeadlineMessagesBehavior(t *testing.T) {
 }
 
 func TestUntypedProcessMessageHandler(t *testing.T) {
-	t.Run("it returns an adaptor that wraps the handler", func(t *testing.T) {
+	t.Run("it returns an adapter that wraps the handler", func(t *testing.T) {
 		h := &processHandlerStub{}
-		adaptor := UntypedProcessMessageHandler(h)
+		adapter := UntypedProcessMessageHandler(h)
 
-		if got := UnwrapHandler(adaptor); got != h {
+		if got := UnwrapHandler(adapter); got != h {
 			t.Fatal("unexpected handler")
 		}
 	})
 
 	t.Run("it returns the handler unchanged if already untyped", func(t *testing.T) {
 		h := &processHandlerStub{}
-		adaptor := UntypedProcessMessageHandler(h)
-		again := UntypedProcessMessageHandler(adaptor)
+		adapter := UntypedProcessMessageHandler(h)
+		again := UntypedProcessMessageHandler(adapter)
 
-		if again != adaptor {
+		if again != adapter {
 			t.Fatal("expected the same handler to be returned")
 		}
 	})
@@ -110,11 +110,11 @@ func TestUntypedProcessMessageHandler(t *testing.T) {
 		routeOK: true,
 	}
 	route := expectType[ProcessHandlerRoute](t, ViaProcess(inner))
-	adaptor := route.Handler()
+	adapter := route.Handler()
 
 	t.Run("func Configure()", func(t *testing.T) {
 		t.Run("it delegates to the wrapped handler", func(t *testing.T) {
-			adaptor.Configure(nil)
+			adapter.Configure(nil)
 			if !inner.configured {
 				t.Fatal("expected Configure to be called on the wrapped handler")
 			}
@@ -123,14 +123,14 @@ func TestUntypedProcessMessageHandler(t *testing.T) {
 
 	t.Run("func New()", func(t *testing.T) {
 		t.Run("it returns the root from the wrapped handler", func(t *testing.T) {
-			got := adaptor.New()
+			got := adapter.New()
 			expectType[*processRootStub](t, got)
 		})
 	})
 
 	t.Run("func RouteEventToInstance()", func(t *testing.T) {
 		t.Run("it delegates to the wrapped handler", func(t *testing.T) {
-			id, ok, err := adaptor.RouteEventToInstance(t.Context(), nil)
+			id, ok, err := adapter.RouteEventToInstance(t.Context(), nil)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -145,7 +145,7 @@ func TestUntypedProcessMessageHandler(t *testing.T) {
 
 	t.Run("func HandleEvent()", func(t *testing.T) {
 		t.Run("it narrows the root type and delegates to the wrapped handler", func(t *testing.T) {
-			err := adaptor.HandleEvent(t.Context(), &processRootStub{}, nil, nil)
+			err := adapter.HandleEvent(t.Context(), &processRootStub{}, nil, nil)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -162,9 +162,9 @@ func TestUntypedProcessMessageHandler(t *testing.T) {
 				routeID: "x",
 				routeOK: true,
 				handleEventFunc: func(_ *processRootStub, s ProcessEventScope[*processRootStub]) {
-					s.Mutate(func(r *processRootStub) {
-						if r != root {
-							t.Fatalf("unexpected root: got %v, want %v", r, root)
+					s.Mutate(func(mr *processRootStub) {
+						if mr != root {
+							t.Fatalf("unexpected root: got %v, want %v", mr, root)
 						}
 					})
 				},
@@ -181,13 +181,13 @@ func TestUntypedProcessMessageHandler(t *testing.T) {
 					t.Fatal("expected a panic")
 				}
 			}()
-			adaptor.HandleEvent(t.Context(), nil, nil, nil)
+			adapter.HandleEvent(t.Context(), nil, nil, nil)
 		})
 	})
 
 	t.Run("func HandleDeadline()", func(t *testing.T) {
 		t.Run("it narrows the root type and delegates to the wrapped handler", func(t *testing.T) {
-			err := adaptor.HandleDeadline(t.Context(), &processRootStub{}, nil, nil)
+			err := adapter.HandleDeadline(t.Context(), &processRootStub{}, nil, nil)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -204,9 +204,9 @@ func TestUntypedProcessMessageHandler(t *testing.T) {
 				routeID: "x",
 				routeOK: true,
 				handleDeadlineFunc: func(_ *processRootStub, s ProcessDeadlineScope[*processRootStub]) {
-					s.Mutate(func(r *processRootStub) {
-						if r != root {
-							t.Fatalf("unexpected root: got %v, want %v", r, root)
+					s.Mutate(func(mr *processRootStub) {
+						if mr != root {
+							t.Fatalf("unexpected root: got %v, want %v", mr, root)
 						}
 					})
 				},
@@ -223,7 +223,7 @@ func TestUntypedProcessMessageHandler(t *testing.T) {
 					t.Fatal("expected a panic")
 				}
 			}()
-			adaptor.HandleDeadline(t.Context(), nil, nil, nil)
+			adapter.HandleDeadline(t.Context(), nil, nil, nil)
 		})
 	})
 }
